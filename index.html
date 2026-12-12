@@ -965,7 +965,7 @@ V.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('.addrow')
   for(const yy of [2026,2027]){await getYM(yy);for(let mm=1;mm<=12;mm++){const k=ymk(yy,mm),M=st.M[k];let ch=0;for(const dd in M.days){const r=M.days[dd].r;if(!r)continue;for(const o in RN)if(o in r){r[RN[o]]=r[o];delete r[o];ch=1}}if(ch)saveM(k)}}
   ns.v10=1;save('settings',ns)}
  TM=st.set.tmap||TM0;status(modeNote());render();
- st.set.imp26=st.set.imp26b=st.set.impd26=1;st.set.recur=st.set.recur||[];
+ st.set.imp26=st.set.imp26b=st.set.impd26=1;st.set.recur=st.set.recur||[];(async()=>{try{if(!st.set.memoMig)await memoMig()}catch(e){console.error(e)}})();
 })();
 }
 
