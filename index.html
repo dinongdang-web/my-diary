@@ -351,7 +351,7 @@ async function vDiary(){const y=st.y,m=st.m,ym=ymk(y,m);await getM(ym);const n=d
  ${days.map(d=>{const D=peek(ym,d)||{},k=ym+'-'+pad(d);return `<div class="dy svw ${k===TODAY?'today':''}" id="d${d}"><h3>${m}월 ${d}일 <span class="muted">${wd(y,m,d)}요일</span> ${dst(D)}</h3>
  <div class="gr2"><div class="gr3"><span class="glb">감사일기</span>${[1,2,3].map(i=>`<label><span>${i}</span><input class="ta" data-gx="${ym}|${d}|g${i}" value="${esc(D['g'+i])}" placeholder="감사한 일 ${i}"></label>`).join('')}</div></div>
  <textarea class="ta" data-dy="${ym}|${d}" placeholder="오늘 하루는 어땠나요?">${esc(D.dy)}</textarea>
- <div class="dmemo"><span class="glb">📝 메모</span>${memoEd(ym,d,D)}</div><div class="svr"><button class="svb" data-sv="1">💾 저장</button></div></div>`}).join('')}`}
+ <div class="svr"><button class="svb" data-sv="1">💾 저장</button></div></div>`}).join('')}`}
 
 /* ---------- 시간측정 ---------- */
 const toHM=v=>{if(v==null||v==='')return '';let x=+v;if(isNaN(x))return '';x=((x%24)+24)%24;let h=Math.floor(x),mi=Math.round((x-h)*60);if(mi===60){h=(h+1)%24;mi=0}return pad(h)+':'+pad(mi)};
@@ -569,7 +569,7 @@ async function vToday(){st.y=now.getFullYear();st.m=now.getMonth()+1;const y=st.
  <div class="mcard svw"><h3 style="margin-top:0">오늘 일기</h3>
   <div class="gr2"><div class="gr3"><span class="glb">감사일기</span>${[1,2,3].map(i=>`<label><span>${i}</span><input class="ta" data-gx="${ym}|${d}|g${i}" value="${esc(D['g'+i])}" placeholder="감사한 일 ${i}"></label>`).join('')}</div></div>
   <textarea class="ta" data-dy="${ym}|${d}" placeholder="오늘 하루는 어땠나요?" style="min-height:140px">${esc(D.dy)}</textarea>
-  <div class="dmemo"><span class="glb">📝 오늘 메모</span>${memoEd(ym,d,D,'할 일, 떠오른 생각, 기억할 것 무엇이든')}</div><div class="svr"><button class="svb" data-sv="1">💾 저장</button></div></div>
+  <div class="dmemo"><span class="glb">📝 메모 <small class="muted" style="font-weight:400">날이 바뀌어도 그대로 남아요</small></span>${memoEd('set',0,memoObj(),'할 일, 떠오른 생각, 기억할 것 무엇이든')}</div><div class="svr"><button class="svb" data-sv="1">💾 저장</button></div></div>
  ${claimBox()}</div>
  ${await lastYear()}<div class="mcard"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${y}년 목표 진행</h3><a href="#goal" class="muted">자세히 ›</a></div>${agCards(y,Y,1)}</div>
  </div>`}
@@ -637,10 +637,15 @@ function memoEd(ym,d,D,ph){const B=mbGet(D||{});let n=0;const done=B.filter(b=>b
  return `<div class="mbx" data-mk="${ym}|${d}">${B.map((b,i)=>{n=b.t==='num'?n+1:0;const t=MBT[b.t]?b.t:'text';
   return `<div class="mbr t-${t} ${t==='todo'&&b.c?'dn':''}" data-i="${i}"><button class="mbt" data-mbt="${i}" title="형식 바꾸기" aria-label="형식 바꾸기">⋮⋮</button>${t==='bul'?'<span class="mbm">•</span>':t==='num'?`<span class="mbm">${n}.</span>`:t==='todo'?`<input type="checkbox" class="mbm" data-mbc="${i}" ${b.c?'checked':''}>`:t==='tog'?`<button class="mbm mbo" data-mbo="${i}">${b.o?'▾':'▸'}</button>`:''}<input class="mbi" data-mbi="${i}" value="${esc(b.x||'')}" placeholder="${i===0&&B.length===1?(ph||'할 일, 떠오른 생각, 기억할 것'):t==='tog'?'토글 제목':t==='todo'?'할 일':''}">${B.length>1||b.x||b.b?`<button class="mbx_d" data-mbdel="${i}" title="이 줄 지우기" aria-label="이 줄 지우기">✕</button>`:''}</div>${t==='tog'&&b.o?`<textarea class="mbtb" data-mbb="${i}" rows="2" placeholder="토글 안에 적을 내용">${esc(b.b||'')}</textarea>`:''}`}).join('')}
  <div class="mbadd"><span class="muted">＋ 줄 추가</span>${['bul','num','todo','tog','text'].map(t=>`<button data-mbadd="${t}">${MBT[t][0]} ${MBT[t][1].replace(' 목록','')}</button>`).join('')}${tot?`<span class="mbcnt">할 일 ${done}/${tot}</span>`:''}${done?`<button class="mbclr" data-mbclr="1">✓ 완료한 할 일 지우기</button>`:''}</div></div>`}
-function mbSave(ym,d,B){const D=dayOf(ym,+d);D.mb=B;D.memo=mbText(B);saveM(ym)}
-function mbRe(box,focus,caret){const[ym,d]=box.dataset.mk.split('|');const ph=box.querySelector('.mbi')&&box.querySelector('.mbi').placeholder;box.outerHTML=memoEd(ym,d,peek(ym,+d)||{});
+const memoObj=()=>st.set.memo0||(st.set.memo0={mb:[{t:'text',x:''}]});
+const mbObj=mk=>{if(mk==='set|0')return memoObj();const[ym,d]=mk.split('|');return peek(ym,+d)||{}};
+async function memoMig(){const o=memoObj(),B=mbGet(o).filter(b=>b.x||b.b);const y0=now.getFullYear(),m0=now.getMonth()+1;
+ for(const [yy,mm] of [[m0===1?y0-1:y0,m0===1?12:m0-1],[y0,m0]]){const ym=ymk(yy,mm);await getM(ym);for(let d=1;d<=dim(yy,mm);d++){const D=peek(ym,d);if(D&&(D.mb||D.memo))mbGet(D).forEach(b=>{if((b.x||b.b)&&!B.some(z=>z.x===b.x&&z.t===b.t))B.push({...b})})}}
+ o.mb=B.length?B:[{t:'text',x:''}];o.memo=mbText(o.mb);st.set.memoMig=1;save('settings',st.set);if(B.length)render()}
+function mbSave(ym,d,B){if(ym==='set'){const o=memoObj();o.mb=B;o.memo=mbText(B);save('settings',st.set);return}const D=dayOf(ym,+d);D.mb=B;D.memo=mbText(B);saveM(ym)}
+function mbRe(box,focus,caret){const[ym,d]=box.dataset.mk.split('|');const ph=box.querySelector('.mbi')&&box.querySelector('.mbi').placeholder;box.outerHTML=memoEd(ym,d,mbObj(box.dataset.mk),ph);
  if(focus!=null){const nb=document.querySelector(`.mbx[data-mk="${ym}|${d}"]`),f=nb&&nb.querySelector(`[data-mbi="${focus}"]`);if(f){f.focus();const p=caret==null?f.value.length:caret;f.setSelectionRange(p,p)}}}
-function mbCtx(el){const box=el.closest('.mbx');if(!box)return null;const[ym,d]=box.dataset.mk.split('|');const D=dayOf(ym,+d);D.mb=mbGet(D).map(b=>({...b}));return{box,ym,d,B:D.mb}}
+function mbCtx(el){const box=el.closest('.mbx');if(!box)return null;const[ym,d]=box.dataset.mk.split('|');const D=ym==='set'?memoObj():dayOf(ym,+d);D.mb=mbGet(D).map(b=>({...b}));return{box,ym,d,B:D.mb}}
 function mbClose(){const m=document.getElementById('mbmenu');if(m)m.remove()}
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset.mbi==null&&t.dataset.mbb==null)return;const c=mbCtx(t);if(!c)return;
  if(t.dataset.mbb!=null){c.B[+t.dataset.mbb].b=t.value;mbSave(c.ym,c.d,c.B);return}
@@ -658,7 +663,7 @@ document.addEventListener('keydown',e=>{const t=e.target;if(t.dataset.mbi==null|
 document.addEventListener('click',e=>{const t=e.target;
  const set=t.closest('[data-mbset]');if(set){const m=document.getElementById('mbmenu'),box=document.querySelector(`.mbx[data-mk="${m.dataset.mk}"]`),i=+m.dataset.i;mbClose();if(!box)return;const c=mbCtx(box);c.B[i].t=set.dataset.mbset;mbSave(c.ym,c.d,c.B);mbRe(c.box,i);return}
  if(!t.closest('#mbmenu'))mbClose();
- const bt=t.closest('[data-mbt]');if(bt){e.preventDefault();const box=bt.closest('.mbx'),i=+bt.dataset.mbt,cur=(mbGet(peek(...box.dataset.mk.split('|').map((v,k)=>k?+v:v))||{})[i]||{}).t||'text';const r=bt.getBoundingClientRect();
+ const bt=t.closest('[data-mbt]');if(bt){e.preventDefault();const box=bt.closest('.mbx'),i=+bt.dataset.mbt,cur=(mbGet(mbObj(box.dataset.mk))[i]||{}).t||'text';const r=bt.getBoundingClientRect();
   const m=document.createElement('div');m.id='mbmenu';m.dataset.mk=box.dataset.mk;m.dataset.i=i;m.innerHTML='<div class="mbmh">형식 바꾸기</div>'+Object.entries(MBT).map(([k,[ic,lb]])=>`<button data-mbset="${k}" class="${k===cur?'on':''}"><span>${ic}</span>${lb}</button>`).join('');
   m.style.left=Math.min(innerWidth-210,r.left+scrollX)+'px';m.style.top=(r.bottom+scrollY+4)+'px';document.body.appendChild(m);return}
  const dl=t.closest('[data-mbdel]');if(dl){const c=mbCtx(dl),i=+dl.dataset.mbdel;c.B.splice(i,1);if(!c.B.length)c.B.push({t:'text',x:''});mbSave(c.ym,c.d,c.B);mbRe(c.box);return}
@@ -753,6 +758,7 @@ async function backup(){const y=st.y,s=set();status('엑셀 만드는 중…');a
   ['목표',[['월',...Y.goals.map(g=>g.t||'')],...[...Array(12)].map((_,i)=>[(i+1)+'월',...Y.goals.map(g=>{const v=(g.m||{})[i+1];return g.num&&v!==''&&v!=null&&!isNaN(+v)?+v:(v||'')})]),[],['자동 목표','방식','목표','달성'],...(s.ag||[]).map(g=>[g.n,AGK[g.k]+(g.p?' '+g.p:''),g.t,agCount(g,y,Y)])]],
   ['월말결산',[['월','루틴 달성률','평균 취침','평균 기상','평균 수면(시간)','일기','수입','지출','회고'],...[...Array(12)].map((_,i)=>{const S_=mStat(y,i+1),L=tx.filter(t=>t.ym===ymk(y,i+1));return[(i+1)+'월',S_.rate==null?'':Math.round(S_.rate*100)+'%',hm(S_.bed).replace('-',''),hm(S_.wake).replace('-',''),S_.sl==null?'':+S_.sl.toFixed(2),S_.dy,L.filter(t=>t.big==='수입').reduce((a,t)=>a+t.amt,0),L.filter(t=>t.big!=='수입').reduce((a,t)=>a+t.amt,0),(st.M[ymk(y,i+1)]||{}).review||'']})]],
   ['신년계획',Y.plan.rows.map(r=>r.map(v=>v||''))],
+  ['메모',[['메모'],...mbText(mbGet(memoObj())).split('\n').map(l=>[l])]],
   ['독서 기록',[['책','읽은 날','읽은 쪽수','누적 쪽','어디까지(%)','느낌','기억할 것'],...(Y.books||[]).flatMap(b=>{const c=bkCum(b);return(b.logs||[]).map((l,j)=>[b.t||'',l.d||'',l.n??'',+b.pg?c.at[j]:'',+b.pg?Math.min(100,Math.round(c.at[j]/b.pg*100)):(l.p??''),l.f||'',l.k||''])})]],
   ['독서',[['읽기 시작한 날','다 읽은 날','제목','지은이','총 페이지','별점','한 줄 평','메모','배운 점','접목해보면 좋을 점'],...(Y.books||[]).map(b=>[b.st||'',b.d||'',b.t||'',b.a||'',b.pg||'',+b.s||'',b.n||'',b.memo||'',b.learn||'',b.apply||''])]],
   ['숙소매출',[['숙소','월 목표',...[...Array(12)].map((_,i)=>(i+1)+'월'),'합계'],...(s.biz||[]).map(b=>{const r=[...Array(12)].map((_,i)=>+(((Y.bz||{})[b.id]||{})[i+1])||0);return[b.n,+b.g||0,...r,r.reduce((a,c)=>a+c,0)]})]]];
