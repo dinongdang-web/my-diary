@@ -148,7 +148,7 @@ table.kw td.c{position:relative}table.kw td.c input{padding-left:54px;text-align
 .wdb{display:grid;grid-template-columns:.9fr 1.3fr .8fr;gap:8px}@media(max-width:1100px){.wdb{grid-template-columns:1fr 1.4fr}.wmemo{grid-column:1/-1}}@media(max-width:500px){.wdb{grid-template-columns:1fr}}
 .wbox{border-radius:8px;padding:6px 8px;min-width:0}.wlb{display:block;font-size:11px;font-weight:700;letter-spacing:.2px;margin-bottom:3px}.wcal{background:#f2f6fd;border:1px solid #dbe5f5}.wcal .wlb{color:#3b6fb0}.wtodo{background:#fff;border:1px solid #e7e3f5}.wtodo .wlb{color:#6b5bd2}.wmemo{background:#fffdf6;border:1px solid #f1e8c8;display:flex;flex-direction:column}.wmemo .wlb{color:#a0812c}.wemp{font-size:12px;color:#aab}
 .wdn{font:inherit;font-size:13px;border:0;background:transparent;padding:2px;min-height:70px;flex:1;resize:vertical;outline:none}
-.evs{display:flex;flex-direction:column;gap:2px;margin-bottom:4px}.ev{text-align:left;font-size:12px;border-radius:5px;padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ev.me{background:#e7eefb;color:#2c4a73}.ev.hr{background:#e3f4e8;color:#24683b}.ev.hol{background:#fde8e6;color:#b33}
+.evs{display:flex;flex-direction:column;gap:2px;margin-bottom:4px}.ev{text-align:left;font-size:12px;border-radius:5px;padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ev.me{background:#e7eefb;color:#2c4a73}.ev.hr{background:#e3f4e8;color:#24683b}.ev.hol{background:#fde8e6;color:#b33}.ev.bd{background:#fdeef6;color:#b0407a}
 .tdr{display:flex;align-items:center;gap:6px;border-bottom:1px dotted #c9d4e4;min-height:30px}.tdc{appearance:none;-webkit-appearance:none;width:16px;height:16px;border:1.5px solid #5a7aa5;border-radius:50%;margin:0;flex:0 0 auto;cursor:pointer;display:grid;place-content:center}.tdc:checked{background:#6b5bd2;border-color:#6b5bd2}.tdc:checked::after{content:'✓';color:#fff;font-size:11px;font-weight:700}
 .tdi{flex:1;border:0;background:transparent;font:inherit;font-size:14px;padding:4px 2px;min-width:0;outline:none}.tdr.dn .tdi{text-decoration:line-through;color:#aaa}.tdr .x{opacity:.35}.tdr:hover .x{opacity:1}
 .gch{font-size:11px;border-radius:9px;padding:1px 7px;background:color-mix(in srgb,var(--c) 15%,#fff);color:var(--c);white-space:nowrap;max-width:9em;overflow:hidden;text-overflow:ellipsis}
@@ -803,28 +803,28 @@ async function backup(){const y=st.y,s=set();status('엑셀 만드는 중…');a
 /* ---------- 구글 캘린더 ---------- */
 const HRCAL='';
 const HOLCAL='ko.south_korea#holiday@group.v.calendar.google.com';
-const CALS=[{k:'me',id:'',n:'개인'},{k:'hol',id:HOLCAL,n:'휴일'}];
+const CALS=[{k:'me',id:'',n:'개인'},{k:'hol',id:HOLCAL,n:'휴일'},{k:'bd',id:'',n:'생일',et:['BIRTHDAY']}];
 const CAL={st:'', m:{}, busy:{}, err:''};
 async function calMcp(){if(CAL.st==='off')return null;if(CAL.mcp)return CAL.mcp;if(!(window.claude&&claude.use)){CAL.st='off';return null}
  const m=await Promise.race([claude.use('mcp'),new Promise(r=>setTimeout(()=>r(null),15000))]).catch(()=>null);if(!m){CAL.st='off';return null}CAL.mcp=m;return m}
 const ymAdd=(y,m,k)=>{const d=new Date(y,m-1+k,1);return[d.getFullYear(),d.getMonth()+1]};
-function calPut(out,ev,src){const t=String(ev.summary||'(제목 없음)'),hr=src==='hr'||/(?!)/.test(t);
+function calPut(out,ev,src){const t=String(ev.summary||'(제목 없음)'),hr=src!=='bd'&&(src==='hr'||/(?!)/.test(t));
  if(ev.start&&ev.start.date){let a=new Date(ev.start.date+'T00:00:00'),b=new Date((ev.end&&ev.end.date||ev.start.date)+'T00:00:00');if(b<=a)b=new Date(a.getTime()+864e5);
   for(let x=new Date(a);x<b;x.setDate(x.getDate()+1))out.push({d:ds(x),tm:'',t,src,hr,all:1})}
  else if(ev.start&&ev.start.dateTime){const s=new Date(ev.start.dateTime);out.push({d:ds(s),tm:pad(s.getHours())+':'+pad(s.getMinutes()),t,src,hr,loc:String(ev.location||'')})}}
 async function calLoad(y,m,force){const key=ymk(y,m);if(!force&&(CAL.m[key]||CAL.busy[key]))return;const mcp=await calMcp();if(!mcp)return;CAL.busy[key]=1;
  const[y2,m2]=ymAdd(y,m,1),out=[];let ok=0;
- for(const c of CALS){let tok='',n=0;do{const inp={startTime:`${key}-01T00:00:00`,endTime:`${ymk(y2,m2)}-01T00:00:00`,pageSize:250,orderBy:'startTime'};if(c.id)inp.calendarId=c.id;if(tok)inp.pageToken=tok;
+ for(const c of CALS){let tok='',n=0;do{const inp={startTime:`${key}-01T00:00:00`,endTime:`${ymk(y2,m2)}-01T00:00:00`,pageSize:250,orderBy:'startTime'};if(c.id)inp.calendarId=c.id;if(c.et)inp.eventType=c.et;if(tok)inp.pageToken=tok;
    try{const r=await mcp.callTool('Google Calendar','list_events',inp);let p=r&&r.payload;if(typeof p==='string'){try{p=JSON.parse(p)}catch(_){p=null}}
     if(!p&&r&&r.result&&r.result.content){const tx=(r.result.content.find(x=>x.type==='text')||{}).text;try{p=JSON.parse(tx)}catch(_){}}
     (p&&p.events||[]).forEach(ev=>{if(ev.status!=='cancelled')calPut(out,ev,c.k)});tok=p&&p.nextPageToken||'';ok=1}
    catch(e){console.error('cal',c.k,e);CAL.err=(e&&(e.code||e.message))||'오류';tok=''}}while(tok&&++n<5)}
  delete CAL.busy[key];if(ok){out.sort((a,b)=>(a.d+(a.all?'0':'1'+a.tm)).localeCompare(b.d+(b.all?'0':'1'+b.tm)));CAL.m[key]=out;CAL.at=new Date();CAL.st='ok'}else if(!CAL.st)CAL.st='err';
  if(['week','cal','today'].includes(st.v))render()}
-function calDay(dstr,mode){const L=CAL.m[dstr.slice(0,7)]||[];return L.filter(e=>e.d===dstr&&(mode==='hr'?e.hr:mode==='me'?(e.src==='me'&&!e.hr):true))}
+function calDay(dstr,mode){const L=CAL.m[dstr.slice(0,7)]||[];return L.filter(e=>e.d===dstr&&(mode==='hr'?e.hr:mode==='me'?((e.src==='me'||e.src==='bd')&&!e.hr):true))}
 function calNeed(dates){const ks=[...new Set(dates.map(x=>x.slice(0,7)))];ks.forEach(k=>{if(!CAL.m[k])calLoad(+k.slice(0,4),+k.slice(5,7))})}
 const calNote=()=>'';const _cn0=()=>CAL.st==='off'?'<span class="muted cln">구글 캘린더는 Claude 앱에서 열 때 보여요</span>':CAL.st==='err'&&!Object.keys(CAL.m).length?`<span class="muted cln">캘린더를 못 불러왔어요 <button class="btn" data-wa="calre">다시</button></span>`:Object.keys(CAL.busy).length?'<span class="muted cln">📅 일정 불러오는 중…</span>':CAL.at?`<span class="muted cln">📅 ${pad(CAL.at.getHours())}:${pad(CAL.at.getMinutes())} 기준 <button class="lk" data-wa="calre">새로고침</button></span>`:'';
-const evHtml=e=>`<div class="ev ${e.src==='hol'?'hol':e.hr?'hr':'me'}">${e.tm?`<b>${e.tm}</b> `:''}${esc(e.t)}</div>`;
+const evHtml=e=>`<div class="ev ${e.src==='bd'?'bd':e.src==='hol'?'hol':e.hr?'hr':'me'}">${e.src==='bd'?'🎂 ':''}${e.tm?`<b>${e.tm}</b> `:''}${esc(e.t)}</div>`;
 
 /* ---------- 주간 목표 · 할 일 ---------- */
 const monOf=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
