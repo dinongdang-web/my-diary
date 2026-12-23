@@ -401,7 +401,7 @@ async function vTime(){const y=st.y,m=st.m,ym=ymk(y,m),n=dim(y,m);await getYM(y)
   <div class="tm"><input class="tmi" readonly placeholder="--:--" data-tm="${ym}|${d}|bed" value="${toHM(bed)}" aria-label="${m}/${d} 취침"><input class="tmi" readonly placeholder="--:--" data-tm="${ym}|${d}|wake" value="${toHM(wk)}" aria-label="${m}/${d} 기상"></div>
   <div class="bar">${bed!=null&&wk!=null&&sl>0?`<i class="${good?'ok':'bad'}" style="left:${pos(bed)}%;width:${pos(wk)-pos(bed)}%"></i>`:bed!=null?`<em style="left:${pos(bed)}%"></em>`:''}<u style="left:${pos(0)}%"></u></div>
   <div class="hr">${sl==null?'':r1(sl)+'h'}</div>
-  <div class="chips">${TM.map(([lb,rt])=>{const has=D.r&&rt in D.r,v=has&&D.r[rt];return `<button class="chip ${has?(v?'o':'x'):''}" data-ox="${ym}|${d}|${esc(rt)}" aria-label="${m}/${d} ${lb} ${has?(v?'O':'X'):'빈칸'}" title="${esc(lb)}">${esc(shortR(lb))}</button>`}).join('')}</div></div>`}
+  <div class="chips">${TM.map(([lb,rt])=>{const has=D.r&&rt in D.r,v=has&&D.r[rt],pst=!has&&`${ym}-${pad(d)}`<TODAY;return `<button class="chip ${has?(v?'o':'x'):pst?'x':''}" data-ox="${ym}|${d}|${esc(rt)}" aria-label="${m}/${d} ${lb} ${has?(v?'O':'X'):'빈칸'}" title="${esc(lb)}">${esc(shortR(lb))}</button>`}).join('')}</div></div>`}
  const yr=[...Array(12)].map((_,i)=>({m:i+1,...mstat(i+1)}));
  const rdoc=new DOMParser().parseFromString(await vRoutine(),'text/html'),pick=q=>{const e=rdoc.querySelector(q);return e?e.outerHTML:''};
  return `<div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="row"><h2 style="margin:0">${String(y).slice(2)}년 루틴·시간측정</h2><button class="btn" data-a="redit">${st.redit?'편집 닫기':'루틴 항목 편집'}</button></div>${mnav()}</div>
@@ -994,7 +994,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')kclose()});
 addEventListener('hashchange',kclose);
 V.addEventListener('click',async e=>{
  const tab=e.target.closest('[data-sub]');if(tab){e.preventDefault();st.sub=tab.dataset.sub;render();return}
- const ox=e.target.closest('[data-ox]');if(ox){const[ym,d,r]=ox.dataset.ox.split('|');await getM(ym);const x=dayOf(ym,+d);if(!(r in x.r))x.r[r]=true;else if(x.r[r])x.r[r]=false;else delete x.r[r];saveM(ym);render();return}
+ const ox=e.target.closest('[data-ox]');if(ox){const[ym,d,r]=ox.dataset.ox.split('|');await getM(ym);const x=dayOf(ym,+d);if(!(r in x.r))x.r[r]=true;else if(x.r[r])x.r[r]=false;else if(`${ym}-${pad(+d)}`<TODAY)x.r[r]=true;else delete x.r[r];saveM(ym);render();return}
  const kc=e.target.closest('[data-kc]');if(kc){if(st.kc===null){status('먼저 위에서 색을 골라 주세요');return}const[ym,d]=kc.dataset.kc.split('|');await getM(ym);dayOf(ym,+d).kc=st.kc;saveM(ym);render();return}
  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,y=st.y,s=set();
  if(a==='mp'||a==='mn'){st.m+=a==='mp'?-1:1;if(st.m<1){st.m=12;st.y--}if(st.m>12){st.m=1;st.y++}render()}
