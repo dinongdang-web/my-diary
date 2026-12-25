@@ -276,6 +276,8 @@ table.bk{border-collapse:collapse;width:100%;font-size:14px}.bk th{background:#f
 .bzb{position:relative;display:flex;gap:2px;align-items:flex-end;height:160px;width:100%;justify-content:center}.bzb i{display:block;width:38%;border-radius:3px 3px 0 0;min-height:1px}.bzb s{position:absolute;left:0;right:0;height:2px;background:#555}
 .bzm span{font-size:12px;margin-top:4px}.bzm small{font-size:11px;color:#6b5bd2;font-weight:700;min-height:14px}.lgd{display:inline-block;width:12px;height:10px;border-radius:2px;margin:0 4px 0 10px;vertical-align:middle}
 .bzt input{width:92px;border:0;text-align:right;padding:6px;font:inherit;background:transparent}
+.invf{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:6px}.invf label{display:flex;flex-direction:column;font-size:12.5px;color:#666;gap:3px}.invf label.w{flex:1;min-width:140px}.invf input,.invf select{font:inherit;font-size:14px;padding:7px 9px;border:1px solid #ddd;border-radius:8px;background:#fff}.invt{margin-top:12px;width:100%}.invt input,.invt select{width:100%;border:0;background:transparent;font:inherit;padding:6px}
+.xlk{display:inline-flex;gap:6px}.xlk a{text-decoration:none;color:inherit}
 </style>
 </head>
 <body>
@@ -493,7 +495,7 @@ function txList(list){if(!list.length)return '<p class="muted" style="padding:10
  const g={};list.forEach(t=>(g[t.date]=g[t.date]||[]).push(t));
  return Object.keys(g).sort().reverse().map(d=>{const L=g[d].sort((a,b)=>a.ts-b.ts),dt=new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8)),out=L.filter(t=>t.big!=='수입').reduce((a,t)=>a+t.amt,0);
   return `<div class="tg"><div class="tgh"><b>${dt.getMonth()+1}월 ${dt.getDate()}일 ${W[dt.getDay()]}</b><span>${out?'−'+nf(out):''}</span></div>${L.map(t=>`<div class="ti"><span class="pill" style="background:${catCol(t.big)}">${esc(t.big)}</span><div class="tx"><b>${esc(t.memo||t.small||t.big)}</b><small>${[t.small,t.method,t.note].filter(Boolean).map(esc).join(' · ')}</small></div><span class="am ${t.big==='수입'?'in':''}">${t.big==='수입'?'+':'−'}${nf(t.amt)}</span><button class="x" data-a="txdel" data-id="${esc(t.id)}" aria-label="삭제">✕</button></div>`).join('')}</div>`}).join('')}
-async function vMoney(){const y=st.y,s=set(),all=await getTx(y),sub=st.sub||String(st.m);
+async function vMoney(){const y=st.y,s=set(),all=await getTx(y),_iy=await getY(y),sub=st.sub||String(st.m);
  const tabs=`<div class="tabs"><a href="#money" data-sub="set" class="${sub==='set'?'on':''}">기본설정</a><a href="#money" data-sub="flow" class="${sub==='flow'?'on':''}">현금흐름표</a>${[...Array(12)].map((_,i)=>`<a href="#money" data-sub="${i+1}" class="${sub===String(i+1)?'on':''}">${i+1}월</a>`).join('')}</div>`;
  const head=`<h2>${y}년 가계부</h2>${tabs}`,isIn=t=>t.big==='수입';
  if(sub==='set'){const mx=Math.max(...s.cats.map(c=>c[1].length),5);
