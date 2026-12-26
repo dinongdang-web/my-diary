@@ -558,13 +558,14 @@ const hrs=v=>v==null?'-':Math.floor(v)+'시간 '+Math.round((v-Math.floor(v))*60
 /* ---------- 자동 목표 ---------- */
 const AGK={r:'루틴 체크한 날',bed:'이 시간 전에 잔 날',wake:'이 시간 전에 일어난 날',diary:'일기 쓴 날',book:'독서 기록장 권수',man:'직접 세기'};
 const AG0=()=>[{id:uid(),n:'운동',k:'r',p:'운동',t:240,u:'일'},{id:uid(),n:'독서',k:'r',p:'독서',t:240,u:'일'},{id:uid(),n:'일찍 자기',k:'bed',p:'23:30',t:240,u:'일'},{id:uid(),n:'일찍 일어나기',k:'wake',p:'06:00',t:240,u:'일'},{id:uid(),n:'일기',k:'diary',p:'',t:300,u:'일'},{id:uid(),n:'책 읽기',k:'book',p:'',t:48,u:'권'}];
+const agV=(g,yy)=>{const o=(g.yy||{})[yy];return o?{...g,...o}:g};
 function agHit(g,D){if(!D)return false;if(g.k==='r')return !!(D.r&&D.r[g.p]);if(g.k==='diary')return !!hasDy(D);
  if(g.k==='bed'){const b=numOr(D.bed),lim=+fromHM(g.p,true);return b!=null&&b<=lim}if(g.k==='wake'){const w=numOr(D.wake),lim=+fromHM(g.p);return w!=null&&w<=lim}return false}
-function agCount(g,yy,Y,mm){if(g.k==='book')return(Y.books||[]).filter(b=>b.d&&(!mm||+String(b.d||'').slice(5,7)===mm)).length;if(g.k==='man'){const v=(Y.agv||{})[g.id]||{};return mm?(+v[mm]||0):Object.values(v).reduce((a,b)=>a+(+b||0),0)}
+function agCount(g,yy,Y,mm){g=agV(g,yy);if(g.k==='book')return(Y.books||[]).filter(b=>b.d&&(!mm||+String(b.d||'').slice(5,7)===mm)).length;if(g.k==='man'){const v=(Y.agv||{})[g.id]||{};return mm?(+v[mm]||0):Object.values(v).reduce((a,b)=>a+(+b||0),0)}
  let c=0;for(let m_=mm||1;m_<=(mm||12);m_++){const k=ymk(yy,m_);for(let d=1;d<=dim(yy,m_);d++)if(agHit(g,peek(k,d)))c++}return c}
 function agCards(yy,Y,compact){const s=set(),G=s.ag||[];const yd=(new Date(yy+1,0,1)-new Date(yy,0,1))/864e5;
  const el=yy<now.getFullYear()?yd:yy>now.getFullYear()?0:Math.floor((now-new Date(yy,0,1))/864e5)+1;
- return `<div class="agc">${G.map(g=>{const c=agCount(g,yy,Y),p=g.t?Math.min(1,c/g.t):0,exp=g.t*el/yd,proj=el?Math.round(c/el*yd):0,ok=c>=exp;
+ return `<div class="agc">${G.map(g=>{g=agV(g,yy);const c=agCount(g,yy,Y),p=g.t?Math.min(1,c/g.t):0,exp=g.t*el/yd,proj=el?Math.round(c/el*yd):0,ok=c>=exp;
   return `<div class="ag"><div class="agh"><b>${esc(g.n)}</b><span class="muted">${g.k==='bed'||g.k==='wake'?esc(g.p)+' · ':''}${AGK[g.k]}</span></div>
   <div class="agn"><b>${c}</b><span>/ ${g.t}${esc(g.u)}</span><em>${Math.round(p*100)}%</em></div>
   <div class="agb"><i style="width:${p*100}%;background:${ok?'#9bcf9f':'#f2b880'}"></i>${el&&el<yd?`<s style="left:${Math.min(100,exp/g.t*100)}%" title="지금쯤 목표 위치"></s>`:''}</div>
