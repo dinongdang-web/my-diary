@@ -592,7 +592,7 @@ function rEditor(){const s=set();return `<div class="ked">${s.routines.map((r,i)
 async function vToday(){st.y=now.getFullYear();st.m=now.getMonth()+1;const y=st.y,m=st.m,ym=ymk(y,m),d=now.getDate(),s=set();await getYM(y);const Y=await getY(y);
  const D=peek(ym,d)||{r:{}},all=await getTx(y),T=all.filter(t=>t.date===TODAY),out=T.filter(t=>t.big!=='수입').reduce((a,t)=>a+t.amt,0);
  const doy=Math.floor((now-new Date(y,0,1))/864e5),aff=s.affirm.length?s.affirm[doy%s.affirm.length]:'';
- const SL=s.tsl&&y>=2027?(s.ag||[]).filter(g=>g.k==='bed'||g.k==='wake').map(g=>agV(g,y)):[],slh=SL.map(g=>agHit(g,D)),done=s.routines.filter(r=>D.r&&D.r[r]).length+slh.filter(Boolean).length,RN=s.routines.length+SL.length,rp=RN?done/RN:0;
+ const NEW=s.tsl&&TODAY>='2026-12-26',SL=NEW?(s.ag||[]).filter(g=>g.k==='bed'||g.k==='wake').map(g=>agV(g,2027)):[],slh=SL.map(g=>agHit(g,D)),done=s.routines.filter(r=>D.r&&D.r[r]).length+slh.filter(Boolean).length,RN=s.routines.length+SL.length,rp=RN?done/RN:0;
  const mOut=all.filter(t=>t.ym===ym&&t.big!=='수입').reduce((a,t)=>a+t.amt,0);
  const b=numOr(D.bed),w=numOr(D.wake);
  return `<div class="hero"><div class="hd">${m}월 ${d}일 ${W[now.getDay()]}요일</div><div class="ha">“${esc(aff)}”</div><small>오늘의 확언 · 날마다 한 줄씩 바뀌어요</small>
@@ -601,7 +601,9 @@ async function vToday(){st.y=now.getFullYear();st.m=now.getMonth()+1;const y=st.
  <div class="tg2">
  <div class="mcard"><div class="row" style="justify-content:space-between"><h3 style="margin:0">오늘 루틴 <button class="btn" data-a="redit" style="min-height:26px;padding:0 8px;font-size:12px;vertical-align:2px">${st.redit?'편집 닫기':'편집'}</button></h3><b style="color:#6b5bd2">${done}/${RN} · ${Math.round(rp*100)}%</b></div>${st.redit?rEditor():''}
   <div class="agb" style="margin:8px 0 10px"><i style="width:${rp*100}%;background:#9d8fe6"></i></div>
-  <div class="trl">${s.routines.map(r=>`<label class="${D.r&&D.r[r]?'on':''}"><input type="checkbox" data-rt="${d}|${esc(r)}" ${D.r&&D.r[r]?'checked':''}>${esc(r)}</label>`).join('')}${SL.map((g,i)=>`<label class="${slh[i]?'on':''} tsl" title="잠 기록으로 저절로 체크돼요"><input type="checkbox" disabled ${slh[i]?'checked':''}>${g.k==='bed'?'🌙':'☀️'} ${esc(g.n)}<small>자동</small></label>`).join('')}</div>
+  <div class="trl">${(()=>{const rl=r=>`<label class="${D.r&&D.r[r]?'on':''}"><input type="checkbox" data-rt="${d}|${esc(r)}" ${D.r&&D.r[r]?'checked':''}>${esc(NEW&&r==='운동'?'주3회이상 운동가기':r)}</label>`,sl=k=>{const i=SL.findIndex(g=>g.k===k);return i<0?'':`<label class="${slh[i]?'on':''} tsl" title="잠 기록으로 저절로 체크돼요"><input type="checkbox" disabled ${slh[i]?'checked':''}>${k==='bed'?'🌙':'☀️'} ${esc(SL[i].n)}<small>자동</small></label>`};
+  if(!NEW)return s.routines.map(rl).join('');const ORD=['이불개기','아침물한잔','아침확언','시각화','신문읽기','독서','운동','일기'],a=ORD.filter(r=>s.routines.includes(r)),rest=s.routines.filter(r=>!ORD.includes(r));
+  return sl('wake')+a.slice(0,5).map(rl).join('')+a.slice(5).filter(r=>r!=='일기').map(rl).join('')+rest.map(rl).join('')+(a.includes('일기')?rl('일기'):'')+sl('bed')})()}</div>
   <div class="nws"><b>📰 신문읽기</b> <span class="muted">모닝루틴 · 경제뉴스 30분</span><div class="row" style="gap:6px;margin-top:6px"><a class="btn" href="https://www.mk.co.kr/" target="_blank" rel="noopener">매일경제 ↗</a><a class="btn" href="https://www.youtube.com/@hk_koreamarket/streams" target="_blank" rel="noopener">한경 코리아마켓 유튜브 ↗</a></div></div>
   <h3>잠</h3><div class="row"><label class="muted">어젯밤 취침 <input class="tmi" readonly placeholder="--:--" data-tm="${ym}|${d}|bed" value="${toHM(b)}"></label><label class="muted">오늘 기상 <input class="tmi" readonly placeholder="--:--" data-tm="${ym}|${d}|wake" value="${toHM(w)}"></label>${b!=null&&w!=null?`<b>${hrs(w-b)} 잤어요</b>`:''}</div>
   <div class="tgo"><a href="#time" data-v="time"><span>⏱ 루틴·시간측정</span><small>오늘 시간 기록하러 가기 →</small></a><a href="#kw" data-v="kw"><span>🏷 키워드</span><small>${D.kw?esc(D.kw):'오늘 키워드 적으러 가기'} →</small></a></div></div>
