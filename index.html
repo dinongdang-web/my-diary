@@ -230,10 +230,10 @@ table.xs{border-collapse:collapse;width:100%;min-width:720px;font-size:14px}
 .trl label{display:flex;gap:8px;align-items:center;padding:9px 10px;border:1px solid #e5e5e5;border-radius:9px;cursor:pointer;font-size:15px}
 .trl label.on{background:#efeafc;border-color:#c9c0f2;font-weight:700}.trl input{width:18px;height:18px;accent-color:#6b5bd2}
 .tq{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.tq input,.tq select{padding:7px 9px;font-size:14px}.tq #tq_a{width:7em}.tq #tq_m{flex:1;min-width:6em}
-.agc{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin:10px 0}
-.ag{border:1px solid #eee;border-radius:12px;padding:12px 14px;background:#fff}
-.agh{display:flex;justify-content:space-between;gap:6px;align-items:baseline}.agh span{font-size:11px}
-.agn{display:flex;align-items:baseline;gap:5px;margin:4px 0}.agn b{font-size:26px}.agn span{color:#888;font-size:13px}.agn em{margin-left:auto;font-style:normal;font-weight:700;color:#6b5bd2}
+.agc{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin:10px 0}
+.ag{border:1px solid #eee;border-radius:12px;padding:10px 12px;background:#fff;font-size:13.5px}
+.agh{display:flex;flex-direction:column;gap:1px}.agh b{font-size:14.5px;line-height:1.3}.agh .muted{font-size:11.5px}.agh span{font-size:11px}
+.agn{display:flex;align-items:baseline;gap:5px;margin:4px 0}.agn b{font-size:22px}.agn span{color:#888;font-size:13px}.agn em{margin-left:auto;font-style:normal;font-weight:700;color:#6b5bd2}
 .agb{position:relative;height:9px;background:#f0f0f0;border-radius:5px;overflow:visible}.agb i{display:block;height:100%;border-radius:5px}
 .agb s{position:absolute;top:-3px;width:2px;height:15px;background:#555;border-radius:1px}
 .agr select,.agr input[type=time]{padding:5px 6px;font-size:13px}
@@ -282,6 +282,7 @@ table.bk{border-collapse:collapse;width:100%;font-size:14px}.bk th{background:#f
 .gyb{justify-content:space-between;margin-bottom:14px}.gyt{display:inline-flex;gap:6px}.gyt .btn.on{background:#6b5bd2;color:#fff;border-color:#6b5bd2;font-weight:700}.gyb a.btn{text-decoration:none;color:inherit}.ygc{font-size:11.5px;color:#6b5bd2;background:#f1eefc;border-radius:9px;padding:1px 7px;white-space:nowrap;align-self:center}
 .ygh{flex-basis:100%;margin-left:34px;border:0;border-left:3px solid #d9d2f7;background:#faf9ff;border-radius:0 6px 6px 0;padding:6px 10px;font:inherit;font-size:13.5px;color:#555;white-space:pre-wrap;field-sizing:content;resize:none;min-height:30px}.ygh:focus{outline:2px solid #6b5bd2}
 .agw{font-size:12.5px;color:#666;background:#faf9ff;border-left:3px solid #d9d2f7;padding:3px 8px;margin:4px 0;white-space:pre-wrap}
+.trl label.tsl{cursor:default;background:#f6f4ff}.trl label.tsl small{margin-left:auto;font-size:11px;color:#8a80c8}
 </style>
 </head>
 <body>
@@ -566,9 +567,9 @@ function agCount(g,yy,Y,mm){g=agV(g,yy);if(g.k==='book')return(Y.books||[]).filt
  let c=0;for(let m_=mm||1;m_<=(mm||12);m_++){const k=ymk(yy,m_);for(let d=1;d<=dim(yy,m_);d++)if(agHit(g,peek(k,d)))c++}return c}
 function agCards(yy,Y,compact){const s=set(),G=s.ag||[];const yd=(new Date(yy+1,0,1)-new Date(yy,0,1))/864e5;
  const el=yy<now.getFullYear()?yd:yy>now.getFullYear()?0:Math.floor((now-new Date(yy,0,1))/864e5)+1;
- return `<div class="agc">${G.map(g=>{g=agV(g,yy);const c=agCount(g,yy,Y),p=g.t?Math.min(1,c/g.t):0,exp=g.t*el/yd,proj=el?Math.round(c/el*yd):0,ok=c>=exp;
+ return `<div class="agc">${G.filter(g=>(!g.only||g.only.includes(yy))&&!agV(g,yy).hide).map(g=>{g=agV(g,yy);const bk=g.bk?(Y.books||[]).filter(b=>b.d).length:0;const c=agCount(g,yy,Y),p=g.t?Math.min(1,c/g.t):0,exp=g.t*el/yd,proj=el?Math.round(c/el*yd):0,ok=c>=exp;
   return `<div class="ag"><div class="agh"><b>${esc(g.n)}</b><span class="muted">${g.k==='bed'||g.k==='wake'?esc(g.p)+' · ':''}${AGK[g.k]}</span></div>
-  ${g.h?`<div class="agw">💡 ${esc(g.h)}</div>`:''}<div class="agn"><b>${c}</b><span>/ ${g.t}${esc(g.u)}</span><em>${Math.round(p*100)}%</em></div>
+  ${g.bk?`<div class="agw">📚 다 읽은 책 <b>${bk}</b> / ${g.bk}권</div>`:''}${g.h?`<div class="agw">💡 ${esc(g.h)}</div>`:''}<div class="agn"><b>${c}</b><span>/ ${g.t}${esc(g.u)}</span><em>${Math.round(p*100)}%</em></div>
   <div class="agb"><i style="width:${p*100}%;background:${ok?'#9bcf9f':'#f2b880'}"></i>${el&&el<yd?`<s style="left:${Math.min(100,exp/g.t*100)}%" title="지금쯤 목표 위치"></s>`:''}</div>
   ${compact?'':`<small class="muted">${el?(ok?'계획보다 앞서고 있어요 👍':'계획보다 '+Math.ceil(exp-c)+g.u+' 뒤처졌어요')+' · 이 속도면 연말 약 '+proj+g.u:'아직 시작 전이에요'}</small>`}
   ${g.k==='man'&&!compact?`<div class="row" style="margin-top:6px"><button class="btn" data-a="agp" data-id="${g.id}" data-d="1">＋1</button><button class="btn" data-a="agp" data-id="${g.id}" data-d="-1">－1</button><span class="muted">이번 달에 더해져요</span></div>`:''}</div>`}).join('')}</div>`}
@@ -591,16 +592,16 @@ function rEditor(){const s=set();return `<div class="ked">${s.routines.map((r,i)
 async function vToday(){st.y=now.getFullYear();st.m=now.getMonth()+1;const y=st.y,m=st.m,ym=ymk(y,m),d=now.getDate(),s=set();await getYM(y);const Y=await getY(y);
  const D=peek(ym,d)||{r:{}},all=await getTx(y),T=all.filter(t=>t.date===TODAY),out=T.filter(t=>t.big!=='수입').reduce((a,t)=>a+t.amt,0);
  const doy=Math.floor((now-new Date(y,0,1))/864e5),aff=s.affirm.length?s.affirm[doy%s.affirm.length]:'';
- const done=s.routines.filter(r=>D.r&&D.r[r]).length,rp=s.routines.length?done/s.routines.length:0;
+ const SL=s.tsl&&y>=2027?(s.ag||[]).filter(g=>g.k==='bed'||g.k==='wake').map(g=>agV(g,y)):[],slh=SL.map(g=>agHit(g,D)),done=s.routines.filter(r=>D.r&&D.r[r]).length+slh.filter(Boolean).length,RN=s.routines.length+SL.length,rp=RN?done/RN:0;
  const mOut=all.filter(t=>t.ym===ym&&t.big!=='수입').reduce((a,t)=>a+t.amt,0);
  const b=numOr(D.bed),w=numOr(D.wake);
  return `<div class="hero"><div class="hd">${m}월 ${d}일 ${W[now.getDay()]}요일</div><div class="ha">“${esc(aff)}”</div><small>오늘의 확언 · 날마다 한 줄씩 바뀌어요</small>
  <details class="aff" style="margin-top:10px"><summary>아침확언 전체 보기</summary><ul>${s.affirm.map(a=>`<li>${esc(a)}</li>`).join('')}</ul><div style="text-align:right"><button class="btn" data-a="editaff" style="min-height:30px">확언 고치기</button></div></details><div id="affed"></div></div>
  ${await todayPlan()}
  <div class="tg2">
- <div class="mcard"><div class="row" style="justify-content:space-between"><h3 style="margin:0">오늘 루틴 <button class="btn" data-a="redit" style="min-height:26px;padding:0 8px;font-size:12px;vertical-align:2px">${st.redit?'편집 닫기':'편집'}</button></h3><b style="color:#6b5bd2">${done}/${s.routines.length} · ${Math.round(rp*100)}%</b></div>${st.redit?rEditor():''}
+ <div class="mcard"><div class="row" style="justify-content:space-between"><h3 style="margin:0">오늘 루틴 <button class="btn" data-a="redit" style="min-height:26px;padding:0 8px;font-size:12px;vertical-align:2px">${st.redit?'편집 닫기':'편집'}</button></h3><b style="color:#6b5bd2">${done}/${RN} · ${Math.round(rp*100)}%</b></div>${st.redit?rEditor():''}
   <div class="agb" style="margin:8px 0 10px"><i style="width:${rp*100}%;background:#9d8fe6"></i></div>
-  <div class="trl">${s.routines.map(r=>`<label class="${D.r&&D.r[r]?'on':''}"><input type="checkbox" data-rt="${d}|${esc(r)}" ${D.r&&D.r[r]?'checked':''}>${esc(r)}</label>`).join('')}</div>
+  <div class="trl">${s.routines.map(r=>`<label class="${D.r&&D.r[r]?'on':''}"><input type="checkbox" data-rt="${d}|${esc(r)}" ${D.r&&D.r[r]?'checked':''}>${esc(r)}</label>`).join('')}${SL.map((g,i)=>`<label class="${slh[i]?'on':''} tsl" title="잠 기록으로 저절로 체크돼요"><input type="checkbox" disabled ${slh[i]?'checked':''}>${g.k==='bed'?'🌙':'☀️'} ${esc(g.n)}<small>자동</small></label>`).join('')}</div>
   <div class="nws"><b>📰 신문읽기</b> <span class="muted">모닝루틴 · 경제뉴스 30분</span><div class="row" style="gap:6px;margin-top:6px"><a class="btn" href="https://www.mk.co.kr/" target="_blank" rel="noopener">매일경제 ↗</a><a class="btn" href="https://www.youtube.com/@hk_koreamarket/streams" target="_blank" rel="noopener">한경 코리아마켓 유튜브 ↗</a></div></div>
   <h3>잠</h3><div class="row"><label class="muted">어젯밤 취침 <input class="tmi" readonly placeholder="--:--" data-tm="${ym}|${d}|bed" value="${toHM(b)}"></label><label class="muted">오늘 기상 <input class="tmi" readonly placeholder="--:--" data-tm="${ym}|${d}|wake" value="${toHM(w)}"></label>${b!=null&&w!=null?`<b>${hrs(w-b)} 잤어요</b>`:''}</div>
   <div class="tgo"><a href="#time" data-v="time"><span>⏱ 루틴·시간측정</span><small>오늘 시간 기록하러 가기 →</small></a><a href="#kw" data-v="kw"><span>🏷 키워드</span><small>${D.kw?esc(D.kw):'오늘 키워드 적으러 가기'} →</small></a></div></div>
