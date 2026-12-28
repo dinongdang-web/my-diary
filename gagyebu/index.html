@@ -298,6 +298,10 @@ table.xs tr.hl td,table.xs tr.hl input{background:var(--hl)}
 #cbpop table{border-collapse:collapse;width:100%}#cbpop td{padding:3px 6px;border-top:1px solid #f2f2f2;vertical-align:top}
 #cbpop .cbd{color:#888;white-space:nowrap}#cbpop .cbs{color:#7a5cc8;white-space:nowrap}#cbpop .n{text-align:right;white-space:nowrap}
 table.xct tr[data-cb]{cursor:default}table.xct tr[data-cb]:hover td,table.xct tr[data-cb]:hover th{filter:brightness(.96)}
+td.amt{position:relative}.xs .dvn{position:absolute;left:4px;top:50%;transform:translateY(-50%);font-size:10.5px;font-weight:700;color:#7a5cc8;background:#efeafc;border-radius:6px;padding:1px 5px;pointer-events:auto;cursor:help}
+.xs .dvb{position:absolute;left:3px;top:50%;transform:translateY(-50%);display:none;width:20px;height:20px;border:0;border-radius:50%;background:#efeafc;color:#7a5cc8;font-weight:700;font-size:13px;line-height:20px;padding:0;cursor:pointer;z-index:2}
+.xs td.amt:focus-within .dvb{display:block}.xs td.amt:focus-within .dvn{display:none}
+#dvpop{position:absolute;z-index:60;background:#fff;border:1px solid #ddd;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.14);padding:10px 12px;font-size:13.5px}#dvpop input{width:4em;padding:4px 6px;font-size:14px;margin:0 2px}
 </style>
 </head>
 <body>
@@ -491,7 +495,7 @@ const XF=['date','big','small','amt','memo','method','note'],XH=['일자','대�
 function txSheet(y,m,L){const s=set(),rows=[...L].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.ts-b.ts);
  const cell=(t,f)=>{let v=t?t[f]:'',ph='';if(t&&f==='date')v=xDL(t.date);if(t&&f==='amt')v=nf(t.amt);if(f==='note'&&/^✍️/.test(v||'')){ph=v;v=''}
   const dl=f==='big'?'dl_b':f==='small'?'dl_s':f==='method'?'dl_p':'';
-  return `<td class="${f}"${t&&f==='big'?` style="background:${catCol(t.big)}"`:''}><input data-xf="${f}" value="${esc(v)}"${ph?` placeholder="${esc(ph)}"`:''}${dl?' autocomplete="off"':''}${f==='amt'||f==='date'?' inputmode="numeric"':''}></td>`};
+  return `<td class="${f}"${t&&f==='big'?` style="background:${catCol(t.big)}"`:''}>${t&&f==='amt'&&t.dn>1?`<span class="dvn" title="${esc(nf(t.amt0)+'원을 '+t.dn+'명이 나눔')}">÷${t.dn}</span>`:''}<input data-xf="${f}" value="${esc(v)}"${ph?` placeholder="${esc(ph)}"`:''}${dl?' autocomplete="off"':''}${f==='amt'||f==='date'?' inputmode="numeric"':''}></td>`};
  const tr=t=>`<tr ${t?`data-id="${esc(t.id)}"`:'data-new="1"'} class="${t&&t.ask&&!t.big?'ask':t&&t.big==='수입'?'in':''}${t&&t.hl?' hl':''}"${t&&t.hl?` style="--hl:${esc(t.hl)}"`:''}>${XF.map(f=>cell(t,f)).join('')}<td class="xx">${t?`<button class="hlb" data-hl="${esc(t.id)}" title="이 줄 색칠하기" aria-label="색칠">●</button><button class="x" data-a="txdel" data-id="${esc(t.id)}" aria-label="삭제">✕</button>`:''}</td></tr>`;
  return `<div class="mcard xsw"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${m}월 내역 <span class="muted">${L.length}건</span>${L.filter(t=>t.ask&&!t.big).length?` <span class="askn">✍️ 직접 적을 내역 ${L.filter(t=>t.ask&&!t.big).length}건 · 노란 줄의 대분류를 골라 주세요(고르기 전엔 합계에서 빠져요)</span>`:''}${L.filter(t=>t.xb&&!t.big).length?` <span class="askn" style="background:#eee;color:#666">대분류 빈 줄 ${L.filter(t=>t.xb&&!t.big).length}건 · 대분류를 고르면 합계에 들어가요</span>`:''}</h3><span class="muted">엑셀처럼 칸에 바로 적어요 · Enter 아래 칸 · 엑셀에서 복사한 줄 붙여넣기 가능</span></div>
  <div class="xscroll"><table class="xs" data-ym="${ymk(y,m)}"><thead><tr>${XH.map(h=>`<th>${h}</th>`).join('')}<th></th></tr></thead><tbody>${rows.map(tr).join('')}${Array(8).fill(0).map(()=>tr()).join('')}</tbody></table></div>
@@ -504,17 +508,17 @@ function xDate(v,ym,prev){v=String(v||'').trim();const y=+ym.slice(0,4),m=+ym.sl
 const xDL=d=>d.replace(/-/g,'/');
 const xAmt=v=>+String(v||'').replace(/[^\d.\-]/g,'')||0;
 function xFind(id){for(const k in st.tx){const t=st.tx[k].find(x=>x.id===id);if(t)return t}}
-async function xSaveVals(ym,vals,id){const amt=xAmt(vals.amt);let t=id&&xFind(id);
+async function xSaveVals(ym,vals,id){const dv=String(vals.amt||'').match(/^\s*([\d,]+)\s*\/\s*(\d+)\s*$/);const amt=dv&&+dv[2]>1?Math.round(xAmt(dv[1])/+dv[2]):xAmt(vals.amt);let t=id&&xFind(id);
  if(!t){if(!amt)return null;t={id:uid(),ts:Date.now()}}
  const prev=t.date;t.date=xDate(vals.date,ym,prev);t.year=+t.date.slice(0,4);t.ym=t.date.slice(0,7);
- const om=t.memo,os=t.small;t.big=(vals.big||'').trim();t.small=(vals.small||'').trim();t.amt=amt;t.memo=(vals.memo||'').trim();t.method=(vals.method||'').trim();const nn=(vals.note||'').trim(),hint=/^✍️/.test(t.note||'');t.note=nn||(hint?t.note:'');
+ const om=t.memo,os=t.small;t.big=(vals.big||'').trim();t.small=(vals.small||'').trim();if(dv&&+dv[2]>1){t.amt0=xAmt(dv[1]);t.dn=+dv[2]}else if(t.dn&&amt!==t.amt){delete t.amt0;delete t.dn}t.amt=amt;t.memo=(vals.memo||'').trim();t.method=(vals.method||'').trim();const nn=(vals.note||'').trim(),hint=/^✍️/.test(t.note||'');t.note=nn||(hint?t.note:'');
  if(t.ask&&(t.big||nn||t.memo!==om||t.small!==os)){delete t.ask;if(!t.big)t.xb=1;if(/^✍️/.test(t.note))t.note=''}if(t.big)delete t.xb;
  await S.putTx(t);const L=await getTx(t.year);if(!L.includes(t))L.push(t);return t}
 let xDirty=0;
 async function xSaveRow(trE){const ym=trE.closest('table').dataset.ym,vals={};trE.querySelectorAll('[data-xf]').forEach(i=>vals[i.dataset.xf]=i.value);if(!vals.date.trim()){let pr=trE.previousElementSibling;while(pr&&!pr.querySelector('[data-xf=date]').value.trim())pr=pr.previousElementSibling;if(pr)vals.date=pr.querySelector('[data-xf=date]').value}
  if(trE.dataset.new&&!xAmt(vals.amt))return;
  if(trE.dataset.id&&!Object.values(vals).some(v=>String(v).trim())){const id=trE.dataset.id;try{await S.delTx(id);for(const k in st.tx)st.tx[k]=st.tx[k].filter(x=>x.id!==id);delete trE.dataset.id;trE.dataset.new=1;xDirty=1}catch(err){}return}
- status('저장 중…');try{const t=await xSaveVals(ym,vals,trE.dataset.id);if(t){trE.dataset.id=t.id;delete trE.dataset.new;const di=trE.querySelector('[data-xf=date]');if(document.activeElement!==di)di.value=xDL(t.date);const b=trE.querySelector('td.big');b.style.background=catCol(t.big);trE.classList.toggle('ask',!!(t.ask&&!t.big));const ni=trE.querySelector('[data-xf=note]');if(ni&&!t.ask&&ni.placeholder){ni.placeholder=''}xDirty=1;status(modeNote()+' · 저장됨')}}catch(err){status('저장 실패 — 다시 적어 주세요',1)}}
+ status('저장 중…');try{const t=await xSaveVals(ym,vals,trE.dataset.id);if(t){trE.dataset.id=t.id;delete trE.dataset.new;const di=trE.querySelector('[data-xf=date]');if(document.activeElement!==di)di.value=xDL(t.date);const b=trE.querySelector('td.big');b.style.background=catCol(t.big);trE.classList.toggle('ask',!!(t.ask&&!t.big));const ni=trE.querySelector('[data-xf=note]');if(ni&&!t.ask&&ni.placeholder){ni.placeholder=''}dvBadge(trE,t);xDirty=1;status(modeNote()+' · 저장됨')}}catch(err){status('저장 실패 — 다시 적어 주세요',1)}}
 function txList(list){if(!list.length)return '<p class="muted" style="padding:10px 0">아직 이 달 내역이 없어요</p>';
  const g={};list.forEach(t=>(g[t.date]=g[t.date]||[]).push(t));
  return Object.keys(g).sort().reverse().map(d=>{const L=g[d].sort((a,b)=>a.ts-b.ts),dt=new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8)),out=L.filter(t=>t.big!=='수입'&&!isX(t)).reduce((a,t)=>a+t.amt,0);
@@ -963,6 +967,21 @@ document.addEventListener('input',async e=>{const t=e.target;if(t.dataset&&t.dat
 document.addEventListener('focusin',e=>{const i=e.target;if(!i.dataset||!i.dataset.xf||!i.closest('.xs'))return;const td=i.closest('td');if(td.querySelector('.clr'))return;const b=document.createElement('button');b.className='clr';b.type='button';b.tabIndex=-1;b.title='칸 비우기';b.textContent='×';td.appendChild(b)});
 document.addEventListener('mousedown',e=>{if(e.target.classList&&e.target.classList.contains('clr'))e.preventDefault()},true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.xs .clr');if(!b)return;e.stopPropagation();const i=b.parentNode.querySelector('[data-xf]');if(!i)return;i.value='';i.placeholder='';i.dispatchEvent(new Event('change',{bubbles:true}));i.focus()},true);
+/* 금액 칸: ÷ 누르면 몇 명이 나누는지 적고 1/n (원래 금액은 amt0, 사람 수는 dn에 남김) */
+function dvBadge(tr,t){const td=tr.querySelector('td.amt');if(!td)return;let b=td.querySelector('.dvn');if(t.dn>1){if(!b){b=document.createElement('span');b.className='dvn';td.insertBefore(b,td.firstChild)}b.textContent='÷'+t.dn;b.title=nf(t.amt0)+'원을 '+t.dn+'명이 나눔'}else if(b)b.remove();const i=td.querySelector('[data-xf=amt]');if(i&&document.activeElement!==i)i.value=nf(t.amt)}
+document.addEventListener('focusin',e=>{const i=e.target;if(!i.dataset||i.dataset.xf!=='amt'||!i.closest('.xs'))return;const tr=i.closest('tr');if(!tr.dataset.id)return;const td=i.closest('td');if(td.querySelector('.dvb'))return;const b=document.createElement('button');b.className='dvb';b.type='button';b.tabIndex=-1;b.title='여러 명이 나눠 낸 돈이면 눌러요 (1/n)';b.textContent='÷';td.appendChild(b)});
+document.addEventListener('mousedown',e=>{if(e.target.classList&&e.target.classList.contains('dvb'))e.preventDefault()},true);
+document.addEventListener('click',async e=>{const p=document.getElementById('dvpop');const g=e.target.closest&&e.target.closest('#dvpop [data-dv]');
+ if(g){const t=xFind(p.dataset.id),tr=document.querySelector(`.xs tr[data-id="${CSS.escape(p.dataset.id)}"]`);if(!t){p.remove();return}
+  if(g.dataset.dv==='go'){const n=+p.querySelector('input').value;if(!(n>1)){p.querySelector('input').focus();return}const tot=t.dn>1?t.amt0:t.amt;t.amt0=tot;t.dn=n;t.amt=Math.round(tot/n)}
+  else{if(t.dn>1)t.amt=t.amt0;delete t.amt0;delete t.dn}
+  await S.putTx(t);if(tr)dvBadge(tr,t);p.remove();status(modeNote()+' · 저장됨');const sy=scrollY;await render();scrollTo(0,sy);return}
+ if(p&&e.target.closest&&e.target.closest('#dvpop'))return;
+ const b=e.target.closest&&e.target.closest('.xs .dvb');if(p)p.remove();if(!b)return;e.stopPropagation();const tr=b.closest('tr'),t=xFind(tr.dataset.id);if(!t)return;
+ const tot=t.dn>1?t.amt0:t.amt,q=document.createElement('div');q.id='dvpop';q.dataset.id=t.id;
+ q.innerHTML=`<div class="muted" style="font-size:12px">전체 금액 ${nf(tot)}원</div><label>몇 명이서 나눠요? <input type="number" min="2" inputmode="numeric" value="${t.dn>1?t.dn:''}" placeholder="2"> 명</label><div class="row" style="gap:6px;margin-top:6px"><button class="btn pri" data-dv="go">1/n 하기</button>${t.dn>1?'<button class="btn" data-dv="undo">원래 금액으로</button>':''}</div>`;
+ document.body.appendChild(q);const r=b.getBoundingClientRect();q.style.top=(scrollY+r.bottom+4)+'px';q.style.left=Math.max(6,scrollX+r.right-q.offsetWidth)+'px';const inp=q.querySelector('input');inp.focus();inp.select();
+ inp.addEventListener('keydown',k=>{if(k.key==='Enter'){k.preventDefault();q.querySelector('[data-dv=go]').click()}else if(k.key==='Escape')q.remove()})},true);
 /* 가계부 줄 색칠 */
 const HLC=['#ffd6d6','#ffe3c2','#fff1a8','#d5f0d0','#d4e6ff','#e6dbff'];
 document.addEventListener('click',async e=>{const p=document.getElementById('hlpop');const c=e.target.closest&&e.target.closest('#hlpop button');
@@ -1099,7 +1118,7 @@ V.addEventListener('click',async e=>{
  else if(a==='xmore'){const tb=$('.xs tbody'),t=tb.querySelector('tr[data-new]');for(let k=0;k<5;k++){const c=t.cloneNode(true);c.querySelectorAll('input').forEach(x=>x.value='');c.querySelector('td.big').style.background='';tb.appendChild(c)}}
  else if(a==='txdel'){if(!sure(b))return;const id=b.dataset.id;try{await S.delTx(id);for(const k in st.tx)st.tx[k]=st.tx[k].filter(x=>x.id!==id);status(modeNote()+' · 삭제됨')}catch(err){status('삭제 실패',1)}render()}
 });
-V.addEventListener('change',e=>{const i=e.target;if(!i.dataset||!i.dataset.xf)return;if(i.dataset.xf==='date'&&i.value.trim())i.value=xDL(xDate(i.value,i.closest('table').dataset.ym));if(i.dataset.xf==='amt'&&xAmt(i.value))i.value=nf(xAmt(i.value));xSaveRow(i.closest('tr'))});
+V.addEventListener('change',e=>{const i=e.target;if(!i.dataset||!i.dataset.xf)return;if(i.dataset.xf==='date'&&i.value.trim())i.value=xDL(xDate(i.value,i.closest('table').dataset.ym));if(i.dataset.xf==='amt'&&xAmt(i.value)&&!/\//.test(i.value))i.value=nf(xAmt(i.value));xSaveRow(i.closest('tr'))});
 V.addEventListener('focusout',e=>{if(!e.target.closest||!e.target.closest('.xs'))return;setTimeout(()=>{if(xDirty&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.xs'))){xDirty=0;const sy=scrollY;render().then(()=>scrollTo(0,sy))}},150)});
 V.addEventListener('keydown',e=>{const i=e.target;if(i.dataset&&i.dataset.xf&&['big','small','method'].includes(i.dataset.xf)&&(e.key==='ArrowDown'||e.key==='ArrowUp')){const p=document.getElementById('xpop');if(p){e.preventDefault();const B=[...p.querySelectorAll('button')];let k=B.findIndex(b=>b.classList.contains('hl'));B.forEach(b=>b.classList.remove('hl'));k=(k+(e.key==='ArrowDown'?1:-1)+B.length)%B.length;B[k].classList.add('hl');B[k].scrollIntoView({block:'nearest'})}return}
  if(e.key==='Enter'&&i.dataset&&['big','small','method'].includes(i.dataset.xf)){e.preventDefault();setTimeout(()=>{const p=document.getElementById('xpop');let h=p&&p.querySelector('button.hl');if(!h){const v=i.value.trim();let o=xOpts(i);const ex=o.find(x=>x===v),m=o.find(x=>x.includes(v));const pick=v?(ex||m):null;if(pick){i.value=pick}}else i.value=h.dataset.xo;xClose();i.dispatchEvent(new Event('change',{bubbles:true}));const td=i.closest('td').nextElementSibling,n=td&&td.querySelector('input');n&&n.focus()},0);return}
