@@ -293,6 +293,11 @@ table.xs tr.hl td,table.xs tr.hl input{background:var(--hl)}
 .xs td.xx{width:52px;white-space:nowrap}.hlb{border:0;background:none;color:#c9c3e6;font-size:15px;cursor:pointer;padding:0 3px}.hlb:hover{color:#6b5bd2}
 #hlpop{position:absolute;z-index:50;background:#fff;border:1px solid #ddd;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.12);padding:6px;display:flex;gap:5px;align-items:center}
 #hlpop button{width:24px;height:24px;border-radius:50%;border:1px solid #ccc;cursor:pointer;padding:0}#hlpop button.no{width:auto;border-radius:6px;padding:0 8px;background:#f4f4f4;font-size:12px}
+#cbpop{position:absolute;z-index:60;background:#fff;border:1px solid #ddd;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.14);padding:8px 10px;max-width:min(420px,92vw);max-height:320px;overflow:auto;font-size:12.5px}
+#cbpop .cbh{font-weight:700;margin-bottom:4px}#cbpop .cbh span{font-weight:400;color:#888;margin-left:4px}
+#cbpop table{border-collapse:collapse;width:100%}#cbpop td{padding:3px 6px;border-top:1px solid #f2f2f2;vertical-align:top}
+#cbpop .cbd{color:#888;white-space:nowrap}#cbpop .cbs{color:#7a5cc8;white-space:nowrap}#cbpop .n{text-align:right;white-space:nowrap}
+table.xct tr[data-cb]{cursor:default}table.xct tr[data-cb]:hover td,table.xct tr[data-cb]:hover th{filter:brightness(.96)}
 </style>
 </head>
 <body>
@@ -546,7 +551,7 @@ async function vMoney(){const y=st.y,s=set(),all=await getTx(y),_iy=await getY(y
  let acc=0;const R=60,CC=2*Math.PI*R;const donut=I?incS.filter(z=>z[1]>0).map(([n,v],k)=>{const f=v/I,seg=`<circle r="${R}" cx="90" cy="90" fill="none" stroke="${PALI[k%PALI.length]}" stroke-width="34" stroke-dasharray="${f*CC} ${CC}" stroke-dashoffset="${-acc*CC}" transform="rotate(-90 90 90)"><title>${esc(n)} ${nf(v)}</title></circle>`;const mid=(acc+f/2)*2*Math.PI-Math.PI/2;acc+=f;return seg+(f>.04?`<text x="${90+R*Math.cos(mid)}" y="${94+R*Math.sin(mid)}" text-anchor="middle" font-size="11" font-weight="700" fill="#333">${Math.round(f*100)}%</text>`:'')}).join(''):'';
  const ex=s.cats.filter(c=>c[0]!=='수입'&&!(s.saving||['적금','투자']).includes(c[0])).map(c=>[c[0],S_(t=>t.big===c[0])]),bmx=Math.max(1,...ex.map(z=>z[1]));
  const ctab=c=>{const tot=S_(t=>t.big===c[0]),ss=c[1].filter(Boolean),rest=tot-ss.reduce((a,x)=>a+S_(t=>t.big===c[0]&&t.small===x),0);
-  return `<table class="xct"><tr><th style="background:${c[0]==='수입'?'#e3f3e6':catCol(c[0])}">${esc(c[0])}</th><th class="n" style="background:${c[0]==='수입'?'#e3f3e6':catCol(c[0])}">${tot?nf(tot):'-'}</th></tr>${ss.map(x=>{const v=S_(t=>t.big===c[0]&&t.small===x);return `<tr><td>${esc(x)}</td><td class="n">${v?nf(v):'-'}</td></tr>`}).join('')}${rest?`<tr><td class="muted">분류 없음</td><td class="n">${nf(rest)}</td></tr>`:''}</table>`};
+  return `<table class="xct"><tr data-cb="${esc(ym+'|'+c[0]+'||a')}"><th style="background:${c[0]==='수입'?'#e3f3e6':catCol(c[0])}">${esc(c[0])}</th><th class="n" style="background:${c[0]==='수입'?'#e3f3e6':catCol(c[0])}">${tot?nf(tot):'-'}</th></tr>${ss.map(x=>{const v=S_(t=>t.big===c[0]&&t.small===x);return `<tr${v?` data-cb="${esc(ym+'|'+c[0]+'|'+x+'|s')}"`:''}><td>${esc(x)}</td><td class="n">${v?nf(v):'-'}</td></tr>`}).join('')}${rest?`<tr data-cb="${esc(ym+'|'+c[0]+'||r')}"><td class="muted">분류 없음</td><td class="n">${nf(rest)}</td></tr>`:''}</table>`};
  return head+`<div class="xtop">
   <table class="xt"><tr><td class="ym" colspan="3">${y}년 ${m}월</td></tr><tr><th>수입 총계</th><td class="n">${nf(I)}</td><th>비중</th></tr><tr><th>지출 총계</th><td class="n">${nf(E)}</td><td class="n">${pct(E,I)}</td></tr><tr><th>적금·투자</th><td class="n">${nf(SV)}</td><td class="n muted" style="font-size:12px">지출에서 빼고 계산</td></tr>${XI||XO?`<tr><th>부동산·숙소</th><td class="n" style="font-size:12.5px">넣음 ${nf(XI)}${XO?`<br>받음 ${nf(XO)}`:''}</td><td class="n muted" style="font-size:12px">수입·지출에서 빼고 계산</td></tr>`:''}<tr><th>저축 총계</th><td class="n" style="color:${I-E<0?'#c0435a':'#2f5ea8'};font-weight:700">${nf(I-E)}</td><td class="n" style="color:#2f5ea8;font-weight:700">${pct(I-E,I)}</td></tr></table>
   <table class="xt"><tr><td class="ym" colspan="3">생활비 <small style="font-size:12px;color:#888;font-weight:400">${esc(s.living.join('·'))}</small></td></tr><tr><th>생활비 예산</th><td class="n" style="background:#fff59d;padding:0"><input class="bi" style="width:100%;background:transparent;border:0;text-align:right" inputmode="numeric" data-bud="${ym}" value="${bud}" aria-label="이번 달 생활비 예산"></td><th>비중</th></tr><tr><th>지출</th><td class="n">${nf(LV)}</td><td class="n">${bud?pct(LV,bud):'-'}</td></tr><tr><th>잔액</th><td class="n" style="color:${bud-LV<0?'#c0435a':'#2f7d4a'};font-weight:700">${bud?nf(bud-LV):'-'}</td><td></td></tr></table>
@@ -965,6 +970,18 @@ document.addEventListener('click',async e=>{const p=document.getElementById('hlp
  const b=e.target.closest&&e.target.closest('[data-hl]');if(p)p.remove();if(!b)return;e.stopPropagation();
  const q=document.createElement('div');q.id='hlpop';q.dataset.id=b.dataset.hl;q.innerHTML=HLC.map(x=>`<button data-c="${x}" style="background:${x}" aria-label="색"></button>`).join('')+'<button class="no">색 빼기</button>';document.body.appendChild(q);
  const r=b.getBoundingClientRect();q.style.top=(scrollY+r.bottom+4)+'px';q.style.left=Math.max(6,scrollX+r.right-q.offsetWidth)+'px'},true);
+/* 분류별 금액: 줄에 커서 올리면(폰은 누르면) 그 금액의 내역 보기 */
+function cbList(k){const[ym,big,small,md]=k.split('|');const L=(st.tx[+ym.slice(0,4)]||[]).filter(t=>t.ym===ym&&t.big===big);
+ if(md==='a')return L;if(md==='s')return L.filter(t=>t.small===small);const c=(set().cats.find(z=>z[0]===big)||[0,[]])[1];return L.filter(t=>!c.includes(t.small))}
+function cbShow(tr){const k=tr.dataset.cb,old=document.getElementById('cbpop');if(old&&old.dataset.k===k)return;if(old)old.remove();
+ const L=cbList(k).slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);if(!L.length)return;const[,big,small,md]=k.split('|');
+ const q=document.createElement('div');q.id='cbpop';q.dataset.k=k;
+ q.innerHTML=`<div class="cbh">${esc(big)}${md==='s'?' · '+esc(small):md==='r'?' · 분류 없음':''} <span>${L.length}건 · ${nf(L.reduce((a,t)=>a+t.amt,0))}</span></div><table>${L.map(t=>`<tr><td class="cbd">${+t.date.slice(5,7)}/${+t.date.slice(8)}</td>${md==='a'?`<td class="cbs">${esc(t.small||'')}</td>`:''}<td class="cbm">${esc([t.memo,t.note&&!/^✍️/.test(t.note)?t.note:''].filter(Boolean).join(' · ')||'-')}</td><td class="n">${nf(t.amt)}</td></tr>`).join('')}</table>`;
+ document.body.appendChild(q);const r=tr.getBoundingClientRect(),w=q.offsetWidth;let x=scrollX+r.left;if(x+w>scrollX+innerWidth-8)x=Math.max(scrollX+8,scrollX+innerWidth-8-w);
+ q.style.left=x+'px';q.style.top=(r.bottom+q.offsetHeight>innerHeight-8&&r.top>q.offsetHeight?scrollY+r.top-q.offsetHeight-4:scrollY+r.bottom+4)+'px'}
+document.addEventListener('mouseover',e=>{const tr=e.target.closest&&e.target.closest('table.xct tr[data-cb]');if(tr){cbShow(tr);return}if(e.target.closest&&e.target.closest('#cbpop'))return;const o=document.getElementById('cbpop');if(o)o.remove()});
+document.addEventListener('click',e=>{const tr=e.target.closest&&e.target.closest('table.xct tr[data-cb]');if(tr)cbShow(tr);else if(!(e.target.closest&&e.target.closest('#cbpop'))){const o=document.getElementById('cbpop');if(o)o.remove()}});
+addEventListener('scroll',()=>{const o=document.getElementById('cbpop');if(o&&!o.matches(':hover'))o.remove()},{passive:true});
 const VIEWS={week:vWeek,cal:vCal,books:vBooks,biz:vBiz,today:vToday,review:vReview,routine:vTime,diary:vDiary,time:vTime,kw:vKw,goal:vGoal,plan:vPlan,money:vMoney};
 let rn=0;
 async function render(){const n=++rn;if(st.set)TM=st.set.routines.map(r=>[r,r]);$('#yl').textContent=st.y+'년';$('#ttl').textContent='나의 가계부';
