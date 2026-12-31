@@ -306,6 +306,12 @@ td.amt,.xs td.date{position:relative}.xs .ymb{position:absolute;right:3px;top:2p
 select.gsel{border:0;appearance:none;-webkit-appearance:none;cursor:pointer;font-family:inherit;padding:2px 8px;text-align:center}select.gsel.none{background:transparent;color:#b9b4d8;opacity:0;transition:opacity .15s}.tdr:hover select.gsel.none,select.gsel.none:focus{opacity:1;background:#f3f1fb}
 @media(hover:none){select.gsel.none{opacity:1}}
 .impb{margin:8px 0 10px;border:1.5px dashed #cfc6f2;background:#fbfaff}.impb.drag{background:#efeafc;border-color:#7c6be0}.impt td,.impt th{font-size:12.5px;white-space:nowrap}.impt tr.off td{opacity:.45}.impt tr.ask td{background:#fff4c2}
+.sumg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:6px 0 10px}.sumk{border:1px solid var(--line,#e5e5e5);border-radius:12px;padding:10px 12px;background:#fff;display:flex;flex-direction:column;gap:2px}.sumk span{font-size:12px;color:#777}.sumk b{font-size:19px}.sumk small{font-size:11.5px;color:#888}
+.sumhl{margin:4px 0 12px}.sumn{background:#fffbea;margin-bottom:12px}.sumn .sumt td{white-space:normal}.sum2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;margin:12px 0}.sum2 .mcard{margin:0}
+.sumt{border-collapse:collapse;width:100%;font-size:13px}.sumt td,.sumt th{padding:5px 8px;border-bottom:1px solid #f0f0f0;text-align:left;white-space:nowrap}.sumt .n{text-align:right;font-variant-numeric:tabular-nums}.summ tr[data-a]:hover td{background:#f6f3ff}.summ tr.tot td{font-weight:700;border-top:2px solid #ddd}
+.sumb{height:7px;display:flex;margin:2px 0;background:#f4f4f4;border-radius:4px;overflow:hidden}.sumb i{display:block;height:100%}.sumb.big{height:12px;flex:1}
+.sumr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:5px 0;font-size:13px}.sumr .sl{width:86px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sumr .n{width:96px;text-align:right;font-variant-numeric:tabular-nums}.sumr .pc{width:36px;text-align:right;font-size:12px}.sus{width:100%;padding-left:94px;font-size:11.5px;color:#888;margin-top:-2px}
+
 </style>
 </head>
 <body>
@@ -528,7 +534,7 @@ function txList(list){if(!list.length)return '<p class="muted" style="padding:10
  return Object.keys(g).sort().reverse().map(d=>{const L=g[d].sort((a,b)=>a.ts-b.ts),dt=new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8)),out=L.filter(t=>t.big!=='수입'&&!isX(t)).reduce((a,t)=>a+t.amt,0);
   return `<div class="tg"><div class="tgh"><b>${dt.getMonth()+1}월 ${dt.getDate()}일 ${W[dt.getDay()]}</b><span>${out?'−'+nf(out):''}</span></div>${L.map(t=>`<div class="ti"><span class="pill" style="background:${catCol(t.big)}">${esc(t.big)}</span><div class="tx"><b>${esc(t.memo||t.small||t.big)}</b><small>${[t.small,t.method,t.note].filter(Boolean).map(esc).join(' · ')}</small></div><span class="am ${t.big==='수입'?'in':''}">${t.big==='수입'?'+':'−'}${nf(t.amt)}</span><button class="x" data-a="txdel" data-id="${esc(t.id)}" aria-label="삭제">✕</button></div>`).join('')}</div>`}).join('')}
 async function vMoney(){const y=st.y,s=set(),all=await getTx(y),_iy=await getY(y),sub=st.sub||String(st.m);
- const tabs=`<div class="tabs"><a href="#money" data-sub="set" class="${sub==='set'?'on':''}">기본설정</a><a href="#money" data-sub="flow" class="${sub==='flow'?'on':''}">현금흐름표</a>${[...Array(12)].map((_,i)=>`<a href="#money" data-sub="${i+1}" class="${sub===String(i+1)?'on':''}">${i+1}월</a>`).join('')}</div>`;
+ const tabs=`<div class="tabs"><a href="#money" data-sub="set" class="${sub==='set'?'on':''}">기본설정</a><a href="#money" data-sub="flow" class="${sub==='flow'?'on':''}">현금흐름표</a>${[...Array(12)].map((_,i)=>`<a href="#money" data-sub="${i+1}" class="${sub===String(i+1)?'on':''}">${i+1}월</a>`).join('')}<a href="#money" data-sub="sum" class="${sub==='sum'?'on':''}" style="font-weight:700">📊 총정리</a></div>`;
  const head=`<h2>${y}년 가계부</h2>${y!==now.getFullYear()?`<div class="askn" style="display:inline-block;margin:0 0 8px">지금 ${y}년 가계부를 보고 있어요. 여기 적는 날짜는 ${y}년으로 들어가요 · <a href="#money" data-a="mnow">${now.getFullYear()}년으로 가기</a></div>`:''}${tabs}`,isIn=t=>t.big==='수입';
  if(sub==='set'){const mx=Math.max(...s.cats.map(c=>c[1].length),5);
   return head+`<div class="scroll" style="margin-top:14px"><table class="sheet"><tr><th colspan="${s.cats.length+1}">분류표</th></tr><tr><td class="rh">대분류</td>${s.cats.map((c,i)=>`<th style="padding:0"><input style="width:110px" data-cat="${i}|-1" value="${esc(c[0])}"></th>`).join('')}</tr>
@@ -536,6 +542,7 @@ async function vMoney(){const y=st.y,s=set(),all=await getTx(y),_iy=await getY(y
   <div class="row" style="margin:10px 0"><button class="btn" data-a="catadd">＋ 대분류</button><button class="btn" data-a="subadd">＋ 소분류 줄</button></div>
   <table class="sheet"><tr><td class="rh">결제 수단 (쉼표)</td><td style="padding:0"><input style="width:320px;text-align:left" data-sf="methods" value="${esc(s.methods.join(', '))}"></td></tr><tr><td class="rh">생활비 대분류 (쉼표)</td><td style="padding:0"><input style="width:320px;text-align:left" data-sf="living" value="${esc(s.living.join(', '))}"></td></tr><tr><td class="rh">월 생활비 예산 기본값</td><td style="padding:0"><input style="width:320px;text-align:left" inputmode="numeric" data-sf="livingBudget" value="${s.livingBudget}"></td></tr></table>
   <p class="muted">※ 모든 시트는 대분류/소분류 세팅에 따라 연동됩니다. ※ 소분류 이름이 겹치지 않게 해 주세요.</p>`}
+ if(sub==='sum')return head+sumView(y,s,all);
  if(sub==='flow'){const mon=f=>[...Array(12)].map((_,i)=>all.filter(t=>t.ym===ymk(y,i+1)&&f(t)).reduce((a,t)=>a+t.amt,0));
   const inc=mon(isIn),exp=mon(t=>!isIn(t)&&!isX(t)),sav=inc.map((v,i)=>v-exp[i]),sum=a=>a.reduce((x,y)=>x+y,0),TI=sum(inc),TE=sum(exp);
   const row=(lb,a,cls,ex)=>`<tr><td class="lft ${cls==='tot'?'sum':''}" style="${cls==='sub'?'padding-left:16px':'font-weight:700'}">${esc(lb)}</td>${a.map(v=>`<td class="num ${cls==='tot'?'sum':''}">${nf(v)}</td>`).join('')}<td class="num sum">${nf(sum(a))}</td>${ex}</tr>`;
@@ -1098,6 +1105,33 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
  for(const r of R){const t={id:uid(),date:r.date,year:+r.date.slice(0,4),ym:r.date.slice(0,7),big:r.big,small:r.small,amt:r.amt,memo:r.memo,method:r.method,note:r.ask?H:'',ts:new Date(r.date+'T'+(r.time||'12:00')+':00').getTime()||Date.now()};if(r.ask)t.ask=1;
   try{await S.putTx(t);(await getTx(t.year)).push(t);k++}catch(err){fail++}}
  IMP.rows=null;IMP.msg=`${k}건 넣었어요${fail?` · ${fail}건 실패(다시 해 주세요)`:''}`;render()},true);
+
+/* 가계부 총정리: 한 해 수입·지출·적금투자를 달별·분류별로 (내역 고치면 같이 바뀜) */
+const sumNote=()=>'';
+function sumView(y,s,all){
+ const isIn=t=>t.big==='수입',SVL=s.saving||['적금','투자'],isSv=t=>SVL.includes(t.big),isE=t=>!isIn(t)&&!isSv(t)&&!isX(t);
+ const L=all.filter(t=>String(t.ym||'').startsWith(y+'-')),sm=(f,A=L)=>A.reduce((a,t)=>a+(f(t)?t.amt||0:0),0);
+ const M=[...Array(12)].map((_,i)=>{const A=L.filter(t=>t.ym===ymk(y,i+1));return{m:i+1,n:A.length,i:sm(isIn,A),e:sm(isE,A),v:sm(isSv,A),l:sm(t=>s.living.includes(t.big),A)}});
+ const I=sm(isIn),E=sm(isE),SV=sm(isSv),LV=sm(t=>s.living.includes(t.big)),act=M.filter(z=>z.n).length||1,ask=L.filter(t=>t.ask&&!t.big),XS=L.filter(t=>XB.includes(t.big));
+ const card=(lb,v,sub,col)=>`<div class="sumk"><span>${lb}</span><b style="${col?'color:'+col:''}">${v}</b>${sub?`<small>${sub}</small>`:''}</div>`;
+ const hiE=M.reduce((a,z)=>z.e>a.e?z:a,M[0]),hiI=M.reduce((a,z)=>z.i>a.i?z:a,M[0]);
+ let h=`<div class="sumg">${card('수입',nf(I),'1년 동안 들어온 돈','#2e7d4f')}${card('지출',nf(E),`수입의 ${pct(E,I)} · 적금·투자 빼고`,'#c0435a')}${card('남은 돈',nf(I-E),`저축률 ${pct(I-E,I)}`,I-E<0?'#c0435a':'#2f5ea8')}${card('적금·투자',nf(SV),'모은 돈 · 지출에 안 넣었어요','#6a4fc4')}${card('생활비',nf(LV),`한 달 평균 ${nf(LV/act)} (${act}달)`)}${ask.length?card('✍️ 아직 분류 안 한 줄',ask.length+'건',nf(ask.reduce((a,t)=>a+(t.amt||0),0))+'원 · 합계에서 빠져 있어요','#a07a00'):''}</div>`;
+ if(I||E)h+=`<p class="sumhl">💡 제일 많이 번 달은 <b>${hiI.m}월</b>(${nf(hiI.i)}), 제일 많이 쓴 달은 <b>${hiE.m}월</b>(${nf(hiE.e)})이에요.</p>`;
+ h+=sumNote(y,I);
+ const MX=Math.max(1,...M.map(z=>Math.max(z.i,z.e+z.v)));
+ h+=`<div class="mcard"><h3 style="margin:0 0 8px">달별로 보기 <small class="muted" style="font-weight:400">· 줄을 누르면 그 달로 가요</small></h3><div class="scroll"><table class="sumt summ"><tr><th>달</th><th>수입</th><th>지출</th><th>적금·투자</th><th>남은 돈</th><th style="min-width:160px"></th></tr>${M.map(z=>`<tr data-a="gomm" data-m="${z.m}" style="cursor:pointer"><td>${z.m}월</td><td class="n">${z.i?nf(z.i):'-'}</td><td class="n">${z.e?nf(z.e):'-'}</td><td class="n">${z.v?nf(z.v):'-'}</td><td class="n" style="color:${z.i-z.e<0?'#c0435a':'#2f5ea8'}">${z.i||z.e?nf(z.i-z.e):'-'}</td><td><div class="sumb"><i style="width:${z.i/MX*100}%;background:#9bcf9f"></i></div><div class="sumb"><i style="width:${z.e/MX*100}%;background:#f0a3b0"></i><i style="width:${z.v/MX*100}%;background:#b9a8f0"></i></div></td></tr>`).join('')}<tr class="tot"><td>합계</td><td class="n">${nf(I)}</td><td class="n">${nf(E)}</td><td class="n">${nf(SV)}</td><td class="n">${nf(I-E)}</td><td class="muted" style="font-size:11px"><i class="lg" style="background:#9bcf9f"></i>수입 <i class="lg" style="background:#f0a3b0"></i>지출 <i class="lg" style="background:#b9a8f0"></i>적금·투자</td></tr></table></div></div>`;
+ const bars=(rows,tot,col)=>{const mx=Math.max(1,...rows.map(r=>r[1]));return rows.map(([n,v,sb])=>`<div class="sumr"><span class="sl">${esc(n)}</span><div class="sumb big"><i style="width:${v/mx*100}%;background:${col(n)}"></i></div><span class="n">${nf(v)}</span><span class="muted pc">${pct(v,tot)}</span>${sb?`<div class="sus">${sb}</div>`:''}</div>`).join('')};
+ const inc=subs('수입').map(x=>[x,sm(t=>isIn(t)&&t.small===x)]);const io=I-inc.reduce((a,z)=>a+z[1],0);if(io>0)inc.push(['분류 없음',io]);
+ const ex=s.cats.filter(c=>c[0]!=='수입'&&!SVL.includes(c[0])).map(c=>{const v=sm(t=>t.big===c[0]),ss=c[1].filter(Boolean).map(x=>[x,sm(t=>t.big===c[0]&&t.small===x)]).filter(z=>z[1]).sort((a,b)=>b[1]-a[1]).slice(0,4);return[c[0],v,ss.map(z=>`${esc(z[0])} ${nf(z[1])}`).join(' · ')]}).filter(z=>z[1]).sort((a,b)=>b[1]-a[1]);
+ h+=`<div class="sum2"><div class="mcard"><h3 style="margin:0 0 8px">💰 수입은 어디서</h3>${bars(inc.filter(z=>z[1]>0).sort((a,b)=>b[1]-a[1]),I,()=>'#9bcf9f')||'<p class="muted">아직 없어요</p>'}</div>
+ <div class="mcard"><h3 style="margin:0 0 8px">🧾 지출은 어디에</h3>${bars(ex,E,c=>catCol(c))||'<p class="muted">아직 없어요</p>'}</div></div>`;
+ const top=L.filter(t=>isE(t)&&t.amt>0).sort((a,b)=>b.amt-a.amt).slice(0,10);
+ const shop={};for(const t of L)if(isE(t)&&t.memo){const k=String(t.memo).trim();(shop[k]=shop[k]||[0,0]);shop[k][0]++;shop[k][1]+=t.amt||0}
+ const often=Object.entries(shop).filter(z=>z[1][0]>1).sort((a,b)=>b[1][0]-a[1][0]||b[1][1]-a[1][1]).slice(0,10);
+ h+=`<div class="sum2"><div class="mcard"><h3 style="margin:0 0 8px">🏷️ 제일 큰 지출 10</h3><table class="sumt">${top.map(t=>`<tr><td class="muted">${esc(t.date.slice(5).replace('-','/'))}</td><td>${esc(t.memo||'')}</td><td class="muted">${esc(t.big)}${t.small?'/'+esc(t.small):''}</td><td class="n">${nf(t.amt)}</td></tr>`).join('')||'<tr><td class="muted">아직 없어요</td></tr>'}</table></div>
+ <div class="mcard"><h3 style="margin:0 0 8px">🔁 자주 쓴 곳</h3><table class="sumt">${often.map(([k,v])=>`<tr><td>${esc(k)}</td><td class="muted n">${v[0]}번</td><td class="n">${nf(v[1])}</td></tr>`).join('')||'<tr><td class="muted">아직 없어요</td></tr>'}</table></div></div>`;
+ if(XS.length){const g={};for(const t of XS){const k=t.big;g[k]=(g[k]||0)+(t.amt||0)}h+=`<div class="mcard"><h3 style="margin:0 0 8px">🏠 부동산·숙소 <small class="muted" style="font-weight:400">· 수입·지출 밖</small></h3><table class="sumt">${Object.entries(g).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="n">${nf(v)}</td></tr>`).join('')}</table></div>`}
+ return `<h3 style="margin:14px 0 8px">${y}년 가계부 총정리</h3>`+h}
 /* 가계부 줄 색칠 */
 const HLC=['#ffd6d6','#ffe3c2','#fff1a8','#d5f0d0','#d4e6ff','#e6dbff'];
 document.addEventListener('click',async e=>{const p=document.getElementById('hlpop');const c=e.target.closest&&e.target.closest('#hlpop button');
