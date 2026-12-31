@@ -310,7 +310,7 @@ select.gsel{border:0;appearance:none;-webkit-appearance:none;cursor:pointer;font
 </head>
 <body>
 <header>
- <div class="hw"><h1 id="ttl">나의 가계부</h1><div class="yr"><button class="btn" id="yp" aria-label="이전 해">◀</button><b id="yl"></b><button class="btn" id="yn" aria-label="다음 해">▶</button></div><span class="stat" id="stat">불러오는 중…</span><button class="btn" id="srb" style="display:none">🔍 검색</button><button class="btn" id="xbk" title="올해 가계부를 엑셀 파일로 받아요">⬇ 엑셀 백업</button></div>
+ <div class="hw"><h1 id="ttl" title="눌러서 이름 바꾸기" spellcheck="false">나의 가계부</h1><div class="yr"><button class="btn" id="yp" aria-label="이전 해">◀</button><b id="yl"></b><button class="btn" id="yn" aria-label="다음 해">▶</button></div><span class="stat" id="stat">불러오는 중…</span><button class="btn" id="srb" style="display:none">🔍 검색</button><button class="btn" id="xbk" title="올해 가계부를 엑셀 파일로 받아요">⬇ 엑셀 백업</button></div>
  <nav id="nav" style="display:none"><a href="#money" data-v="money">가계부</a></nav>
 </header>
 <main id="view"><p class="muted">여는 중이에요…</p></main>
@@ -820,7 +820,7 @@ async function backup(){const y=st.y,s=set();status('엑셀 만드는 중…');a
   ['독서 기록',[['책','읽은 날','몇 쪽까지','그날 읽은 쪽수','어디까지(%)','느낌','기억할 것'],...(Y.books||[]).flatMap(b=>{const c=bkCum(b);return(b.logs||[]).map((l,j)=>[b.t||'',l.d||'',l.n??'',c.dl[j]??'',+b.pg?Math.min(100,Math.round(c.at[j]/b.pg*100)):(l.p??''),l.f||'',l.k||''])})]],
   ['독서',[['읽기 시작한 날','다 읽은 날','제목','지은이','총 페이지','별점','한 줄 평','메모','배운 점','접목해보면 좋을 점'],...(Y.books||[]).map(b=>[b.st||'',b.d||'',b.t||'',b.a||'',b.pg||'',+b.s||'',b.n||'',b.memo||'',b.learn||'',b.apply||''])]],
   ['숙소매출',[['숙소','월 목표',...[...Array(12)].map((_,i)=>(i+1)+'월'),'합계'],...(s.biz||[]).map(b=>{const r=[...Array(12)].map((_,i)=>+(((Y.bz||{})[b.id]||{})[i+1])||0);return[b.n,+b.g||0,...r,r.reduce((a,c)=>a+c,0)]})]]];
- const data=xlsx(sh.filter(x=>x[0]==='가계부')),fn=`${y} 가계부 백업 ${TODAY}.xlsx`,blob=new Blob([data],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+ const data=xlsx(sh.filter(x=>x[0]==='가계부')),fn=`${y} ${gbFn()} 백업 ${TODAY}.xlsx`,blob=new Blob([data],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
  try{const dl=window.claude&&claude.use?await Promise.race([claude.use('downloads'),new Promise(r=>setTimeout(()=>r(null),3000))]):null;
   if(dl){try{await dl.save({filename:fn,data:blob})}catch(e){if(e&&/type|data/i.test(String(e.message||e)))await dl.save({filename:fn,data});else throw e}status('엑셀 저장했어요');return}}catch(e){status('저장이 취소됐어요',1);return}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);status('엑셀 저장했어요')}
@@ -1119,9 +1119,9 @@ document.addEventListener('click',e=>{const tr=e.target.closest&&e.target.closes
 addEventListener('scroll',()=>{const o=document.getElementById('cbpop');if(o&&!o.matches(':hover'))o.remove()},{passive:true});
 const VIEWS={week:vWeek,cal:vCal,books:vBooks,biz:vBiz,today:vToday,review:vReview,routine:vTime,diary:vDiary,time:vTime,kw:vKw,goal:vGoal,plan:vPlan,money:vMoney};
 let rn=0;
-async function render(){const n=++rn;if(st.set)TM=st.set.routines.map(r=>[r,r]);$('#yl').textContent=st.y+'년';$('#ttl').textContent='나의 가계부';
+async function render(){const n=++rn;if(st.set)TM=st.set.routines.map(r=>[r,r]);$('#yl').textContent=st.y+'년';window.gbTtl&&gbTtl();
  for(const a of document.querySelectorAll('#nav a'))a.classList.toggle('on',a.dataset.v===st.v);
- try{const h=await VIEWS[st.v]();if(n===rn){$('#view').innerHTML=h;$('#yl').textContent=st.y+'년';$('#ttl').textContent='나의 가계부';}}
+ try{const h=await VIEWS[st.v]();if(n===rn){$('#view').innerHTML=h;$('#yl').textContent=st.y+'년';window.gbTtl&&gbTtl();}}
  catch(e){console.error(e);$('#view').innerHTML='<p class="muted">여는 중 문제가 생겼어요. 새로고침해 주세요.</p>'}}
 const route=()=>{const v='money';if(v!==st.v){st.sub='';if(v==='diary'||v==='money'){st.y=now.getFullYear();st.m=now.getMonth()+1}}st.v=v;if(st.set)render()};
 addEventListener('hashchange',route);
@@ -1338,5 +1338,14 @@ function tmOpen(t){tmClose();tmT=t;const bed=t.dataset.tm.endsWith('|bed'),cur=t
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.tmi');if(t){tmOpen(t);return}if(!e.target.closest('#tmpop'))tmClose()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')tmClose()});
 </script>
+<style>#ttl{cursor:text;border-radius:6px;padding:0 4px;margin-left:-4px}#ttl:hover{background:#f3f0fb}#ttl:hover::after{content:' ✏️';font-size:.6em;opacity:.6}#ttl[contenteditable=true]{background:#f3f0fb;outline:2px solid #b9a8f0}#ttl[contenteditable=true]::after{content:''}</style>
+<script>(()=>{const K='gb1:name',D='나의 가계부',T=document.getElementById('ttl');
+const nm=()=>{try{return(localStorage.getItem(K)||'').trim()||D}catch(e){return D}};
+window.gbFn=()=>nm().replace(/[\\/:*?"<>|]/g,'')||'가계부';window.gbTtl=()=>{if(T.isContentEditable)return;T.textContent=nm();document.title=nm()};
+const done=ok=>{if(!T.isContentEditable)return;T.contentEditable='false';if(ok){const v=T.textContent.replace(/\s+/g,' ').trim().slice(0,30);try{v&&v!==D?localStorage.setItem(K,v):localStorage.removeItem(K)}catch(e){}}gbTtl()};
+T.addEventListener('click',()=>{if(T.isContentEditable)return;T.contentEditable='true';T.focus();const r=document.createRange();r.selectNodeContents(T);const s=getSelection();s.removeAllRanges();s.addRange(r)});
+T.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();done(true)}else if(e.key==='Escape'){e.preventDefault();done(false)}});
+T.addEventListener('blur',()=>done(true));T.addEventListener('paste',e=>{e.preventDefault();document.execCommand('insertText',false,(e.clipboardData.getData('text')||'').replace(/\s+/g,' '))});
+gbTtl()})()</script>
 </body>
 </html>
