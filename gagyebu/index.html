@@ -298,7 +298,7 @@ table.xs tr.hl td,table.xs tr.hl input{background:var(--hl)}
 #cbpop table{border-collapse:collapse;width:100%}#cbpop td{padding:3px 6px;border-top:1px solid #f2f2f2;vertical-align:top}
 #cbpop .cbd{color:#888;white-space:nowrap}#cbpop .cbs{color:#7a5cc8;white-space:nowrap}#cbpop .n{text-align:right;white-space:nowrap}
 table.xct tr[data-cb]{cursor:default}table.xct tr[data-cb]:hover td,table.xct tr[data-cb]:hover th{filter:brightness(.96)}
-td.amt{position:relative}.xs .dvn{position:absolute;left:4px;top:50%;transform:translateY(-50%);font-size:10.5px;font-weight:700;color:#7a5cc8;background:#efeafc;border-radius:6px;padding:1px 5px;pointer-events:auto;cursor:help}
+td.amt,.xs td.date{position:relative}.xs .ymb{position:absolute;right:3px;top:2px;font-size:9.5px;font-weight:700;color:#2f7d4f;background:#e3f3e6;border-radius:5px;padding:0 4px;pointer-events:auto;cursor:help}.xs .dvn{position:absolute;left:4px;top:50%;transform:translateY(-50%);font-size:10.5px;font-weight:700;color:#7a5cc8;background:#efeafc;border-radius:6px;padding:1px 5px;pointer-events:auto;cursor:help}
 .xs .dvb{position:absolute;left:3px;top:50%;transform:translateY(-50%);display:none;width:20px;height:20px;border:0;border-radius:50%;background:#efeafc;color:#7a5cc8;font-weight:700;font-size:13px;line-height:20px;padding:0;cursor:pointer;z-index:2}
 .xs td.amt:focus-within .dvb{display:block}.xs td.amt:focus-within .dvn{display:none}
 #dvpop{position:absolute;z-index:60;background:#fff;border:1px solid #ddd;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.14);padding:10px 12px;font-size:13.5px}#dvpop input{width:4em;padding:4px 6px;font-size:14px;margin:0 2px}
@@ -496,9 +496,9 @@ function txForm(date){const s=set(),b0=s.cats.find(c=>c[0]!=='수입')||s.cats[0
  <button class="btn pri w2" data-a="txadd" style="min-height:42px">추가</button></div></div>`}
 const XF=['date','big','small','amt','memo','method','note'],XH=['일자','대분류','소분류','금액','내용','수단','비고'];
 function txSheet(y,m,L){const s=set(),rows=[...L].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.ts-b.ts);
- const cell=(t,f)=>{let v=t?t[f]:'',ph='';if(t&&f==='date')v=xDL(t.date);if(t&&f==='amt')v=nf(t.amt);if(f==='note'&&/^✍️/.test(v||'')){ph=t&&t.ask?v:'';v=''}
+ const cell=(t,f)=>{let v=t?t[f]:'',ph='';if(t&&f==='date')v=xDL(t.date);const ymb=t&&f==='date'&&t.ym&&t.date&&t.ym!==t.date.slice(0,7)?`<span class="ymb" title="${esc(xDL(t.date))}에 받거나 쓴 돈이지만 ${+t.ym.slice(5)}월 가계부에 넣었어요">${+t.ym.slice(5)}월분</span>`:'';if(t&&f==='amt')v=nf(t.amt);if(f==='note'&&/^✍️/.test(v||'')){ph=t&&t.ask?v:'';v=''}
   const dl=f==='big'?'dl_b':f==='small'?'dl_s':f==='method'?'dl_p':'';
-  return `<td class="${f}"${t&&f==='big'?` style="background:${catCol(t.big)}"`:''}>${t&&f==='amt'&&t.dn>1?`<span class="dvn" title="${esc(nf(t.amt0)+'원을 '+t.dn+'명이 나눔')}">÷${t.dn}</span>`:''}<input data-xf="${f}" value="${esc(v)}"${ph?` placeholder="${esc(ph)}"`:''}${dl?' autocomplete="off"':''}${f==='amt'||f==='date'?' inputmode="numeric"':''}></td>`};
+  return `<td class="${f}"${t&&f==='big'?` style="background:${catCol(t.big)}"`:''}>${ymb}${t&&f==='amt'&&t.dn>1?`<span class="dvn" title="${esc(nf(t.amt0)+'원을 '+t.dn+'명이 나눔')}">÷${t.dn}</span>`:''}<input data-xf="${f}" value="${esc(v)}"${ph?` placeholder="${esc(ph)}"`:''}${dl?' autocomplete="off"':''}${f==='amt'||f==='date'?' inputmode="numeric"':''}></td>`};
  const tr=t=>`<tr ${t?`data-id="${esc(t.id)}"`:'data-new="1"'} class="${t&&t.ask&&!t.big?'ask':t&&t.big==='수입'?'in':''}${t&&t.hl?' hl':''}"${t&&t.hl?` style="--hl:${esc(t.hl)}"`:''}>${XF.map(f=>cell(t,f)).join('')}<td class="xx">${t?`<button class="hlb" data-hl="${esc(t.id)}" title="이 줄 색칠하기" aria-label="색칠">●</button><button class="x" data-a="txdel" data-id="${esc(t.id)}" aria-label="삭제">✕</button>`:''}</td></tr>`;
  return `<div class="mcard xsw"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${m}월 내역 <span class="muted">${L.length}건</span>${L.filter(t=>t.ask&&!t.big).length?` <span class="askn">✍️ 직접 적을 내역 ${L.filter(t=>t.ask&&!t.big).length}건 · 노란 줄의 대분류를 골라 주세요(고르기 전엔 합계에서 빠져요)</span>`:''}${L.filter(t=>t.xb&&!t.big).length?` <span class="askn" style="background:#eee;color:#666">대분류 빈 줄 ${L.filter(t=>t.xb&&!t.big).length}건 · 대분류를 고르면 합계에 들어가요</span>`:''}</h3><span class="muted">엑셀처럼 칸에 바로 적어요 · Enter 아래 칸 · 엑셀에서 복사한 줄 붙여넣기 가능</span></div>
  <div class="xscroll"><table class="xs" data-ym="${ymk(y,m)}"><thead><tr>${XH.map(h=>`<th>${h}</th>`).join('')}<th></th></tr></thead><tbody>${rows.map(tr).join('')}${Array(8).fill(0).map(()=>tr()).join('')}</tbody></table></div>
@@ -507,16 +507,16 @@ function txSheet(y,m,L){const s=set(),rows=[...L].sort((a,b)=>a.date<b.date?-1:a
 function xDate(v,ym,prev){v=String(v||'').trim();const y=+ym.slice(0,4),m=+ym.slice(5);let mm=m,d;
  let r;if(r=v.match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})/)){return r[1]+'-'+pad(+r[2])+'-'+pad(+r[3])}
  if(r=v.match(/^(\d{1,2})[-./월 ]+(\d{1,2})/)){mm=+r[1];d=+r[2]}else if(r=v.match(/^(\d{1,2})/))d=+r[1];
- if(!d)return prev||(TODAY.slice(0,7)===ym?TODAY:ym+'-01');if(/^\d{1,2}$/.test(v))mm=m;d=Math.min(Math.max(d,1),dim(y,mm));return y+'-'+pad(mm)+'-'+pad(d)}
+ if(!d)return prev||(TODAY.slice(0,7)===ym?TODAY:ym+'-01');if(/^\d{1,2}$/.test(v))mm=m;const yy=mm-m>6?y-1:m-mm>6?y+1:y;d=Math.min(Math.max(d,1),dim(yy,mm));return yy+'-'+pad(mm)+'-'+pad(d)}
 const xDL=d=>d.replace(/-/g,'/');
 const xAmt=v=>+String(v||'').replace(/[^\d.\-]/g,'')||0;
 function xFind(id){for(const k in st.tx){const t=st.tx[k].find(x=>x.id===id);if(t)return t}}
 async function xSaveVals(ym,vals,id){const dv=String(vals.amt||'').match(/^\s*([\d,]+)\s*\/\s*(\d+)\s*$/);const amt=dv&&+dv[2]>1?Math.round(xAmt(dv[1])/+dv[2]):xAmt(vals.amt);let t=id&&xFind(id);
  if(!t){if(!amt)return null;t={id:uid(),ts:Date.now()}}
- const prev=t.date;t.date=xDate(vals.date,ym,prev);t.year=+t.date.slice(0,4);t.ym=t.date.slice(0,7);
+ const prev=t.date;t.date=xDate(vals.date,ym,prev);const dm=t.date.slice(0,7),gap=Math.abs((+dm.slice(0,4)*12+ +dm.slice(5))-(+ym.slice(0,4)*12+ +ym.slice(5)));t.ym=gap<=1?ym:dm;t.year=+t.ym.slice(0,4);
  const om=t.memo,os=t.small;t.big=(vals.big||'').trim();t.small=(vals.small||'').trim();if(dv&&+dv[2]>1){t.amt0=xAmt(dv[1]);t.dn=+dv[2]}else if(t.dn&&amt!==t.amt){delete t.amt0;delete t.dn}t.amt=amt;t.memo=(vals.memo||'').trim();t.method=(vals.method||'').trim();const nn=(vals.note||'').trim(),hint=/^✍️/.test(t.note||'')&&t.ask&&!vals._nclr;t.note=nn||(hint?t.note:'');
  if(t.ask&&(t.big||nn||t.memo!==om||t.small!==os)){delete t.ask;if(!t.big)t.xb=1;if(/^✍️/.test(t.note))t.note=''}if(t.big)delete t.xb;
- await S.putTx(t);const L=await getTx(t.year);if(!L.includes(t))L.push(t);return t}
+ await S.putTx(t);for(const k in st.tx)if(+k!==t.year)st.tx[k]=st.tx[k].filter(x=>x!==t);const L=await getTx(t.year);if(!L.includes(t))L.push(t);return t}
 let xDirty=0;
 async function xSaveRow(trE){const ym=trE.closest('table').dataset.ym,vals={};trE.querySelectorAll('[data-xf]').forEach(i=>vals[i.dataset.xf]=i.value);const nclr=trE.dataset.nclr;delete trE.dataset.nclr;if(!vals.date.trim()){let pr=trE.previousElementSibling;while(pr&&!pr.querySelector('[data-xf=date]').value.trim())pr=pr.previousElementSibling;if(pr)vals.date=pr.querySelector('[data-xf=date]').value}
  if(trE.dataset.new&&!xAmt(vals.amt))return;
